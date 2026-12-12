@@ -133,3 +133,12 @@ Baldai pakeisti katalogo prekėmis (`darbiniai/pakeisti_prekemis.py`), 2D v9 pat
 
 ## [2026-12-12] irankis | three.js vietinė kopija
 Redaktorius nebekrauna three.js iš CDN (`irankiai/redaktorius/vendor/three/`) – 3D langas veikia be interneto.
+
+## [2026-12-13] irankis | kelių aukštų namas
+`namas3d.py`, `namo_lapai.py` – 3D keliems aukštams (perdangų angos, laiptai, mansardos šlaitai, apžiūros duobė); redaktorius mato aukštus (`namas@aukštas`), laiptus ir šlaitus, turi atsisiuntimo meniu.
+
+## [2026-12-13] irankis | detalesni baldai ir pristatymo vaizdas
+Baldų formos pagal pavadinimą ir artimiausią sieną; `baldu_dalys.py` – tos pačios formos Blender'iui (`BUTO_BALDAI=dalys`) ir `pristatymo_lapas.py` (2D lapas be indeksų su patalpų sąrašu). `namas3d.py --out` – kadrai į atskirą aplanką.
+
+## [2026-12-13] klaida | „3D neatsisiunčia“
+Redaktoriaus „⤓ Vaizdas“ kadrą tik išsaugodavo projekto aplanke; dabar ir atsisiunčia.

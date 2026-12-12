@@ -27,3 +27,11 @@ Indeksai skirti tam, kad pataisymą būtų galima pasakyti viena eilute: „B7 p
 
 svetainė – geltona, virtuvė – oranžinė, miegamasis – mėlyna, vaikų kambarys – žalia, sanmazgas – žydra,
 sandėlis – pilka, koridorius – smėlio, kabinetas – violetinė, terasa – ruda. Durys oranžinės, langai mėlyni.
+
+## Keli aukštai ir laiptai (nuo 2026-12-12)
+
+- Kelių aukštų name prieš indeksą rašoma aukšto raidė: R – rūsys, A – 1 aukštas, B – 2 aukštas (RK1, AD2, BL3, AB4).
+  Jei byloje patalpos sunumeruotos, K numeris imamas iš bylos (1-8 → BK8), kad lapą būtų lengva lyginti su originalu.
+- **S – laiptai** (RS1, AS1, BS1): violetinis stačiakampis su pakopomis; rodyklė rodo kilimo kryptį, taškas – apačią.
+  Tie patys laiptai kiekviename aukšte, kuriame matomi, turi to aukšto indeksą; legendoje parašyta, ką jungia.
+- Nuožulnių lubų ribos mansardoje – pilkas punktyras su užrašu „h=…“.

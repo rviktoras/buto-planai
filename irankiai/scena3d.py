@@ -21,8 +21,18 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.environ.get("BUTO_PROJEKTAS") or sys.exit("Nurodykite BUTO_PROJEKTAS=projektai/<pavadinimas>")
 PROJ = os.path.abspath(PROJ)
-PLAN = json.load(open(os.path.join(PROJ, "duomenys", "plan.json")))
-WALLS = json.load(open(os.path.join(PROJ, "duomenys", "walls.json")))
+# namas3d.py stato po vieną aukštą: BUTO_DUOMENYS – to aukšto plan.json ir walls.json aplankas, BUTO_NAMAS – scena nevaloma,
+# lubų nėra, kadrai nerenderinami (juos daro namas3d.py). Vieno aukšto butui šių kintamųjų nereikia.
+DUOM = os.environ.get("BUTO_DUOMENYS") or os.path.join(PROJ, "duomenys")
+NAMAS = bool(os.environ.get("BUTO_NAMAS"))
+# BUTO_BALDAI=dalys – baldai statomi iš tų pačių dalių kaip redaktoriuje (baldu_dalys.py): detalesnės formos, spalvos pagal dalį,
+# šviesesni sienų viršūs ir žalsvas fonas. Be šio kintamojo – senosios funkcijos žemiau (butų projektai nesikeičia).
+DALYS = os.environ.get("BUTO_BALDAI") == "dalys"
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import baldu_dalys  # noqa: E402
+PLAN = json.load(open(os.path.join(DUOM, "plan.json")))
+WALLS = json.load(open(os.path.join(DUOM, "walls.json")))
 ASSETS = json.load(open(os.path.join(os.environ.get("BLUEPRINT_ASSETS", os.path.join(os.path.expanduser("~"), ".blueprint", "polyhaven")), "assets.json")))
 OUT = os.path.join(PROJ, "03-3d")
 os.makedirs(OUT, exist_ok=True)
@@ -41,7 +51,7 @@ while i < len(argv):
     else:
         SHOTS.append(argv[i])
         i += 1
-SHOTS = SHOTS or ["dollhouse", "living"]
+SHOTS = [] if NAMAS else (SHOTS or ["dollhouse", "living"])
 SAMPLES = int(OPTS.get("samples", 256))
 RES = tuple(map(int, str(OPTS.get("res", "1920x1080")).split("x")))
 FILM = bool(OPTS.get("film"))  # film.py: walls in blocks, floor in tiles, the plan sheet as ground, no stills
@@ -59,7 +69,7 @@ def P(x, y):
 
 
 # ---------------------------------------------------------------- scene, GPU
-for o in list(bpy.data.objects):
+for o in ([] if NAMAS else list(bpy.data.objects)):
     bpy.data.objects.remove(o, do_unlink=True)
 scene = bpy.context.scene
 prefs = bpy.context.preferences
@@ -242,6 +252,9 @@ M = {
     "wall": principled("wall", (0.86, 0.855, 0.84), 0.85),
     "cap": principled("wall_cap", (0.075, 0.075, 0.08), 0.7),
     "slab": principled("slab", (0.42, 0.42, 0.41), 0.9),
+    "concrete": principled("concrete", (0.5, 0.5, 0.49), 0.9),
+    "tile": principled("tile", (0.78, 0.76, 0.72), 0.25),
+    "sauna": principled("sauna_wood", (0.72, 0.5, 0.3), 0.7),
     "parquet": textured("parquet", "herringbone_parquet", 3.4, box=False, value=1.12, sat=0.78, rough=(0.85, 0.05)),
     "parquet_uv": textured("parquet_uv", "herringbone_parquet", 3.4, box=False, value=1.12, sat=0.78, rough=(0.85, 0.05), coord="UV"),
     "marble": textured("marble", "marble_01", 1.5, rough=(0.6, 0.0)),
@@ -272,6 +285,8 @@ M = {
     "art2": principled("art_print_2", (0.18, 0.22, 0.24), 0.8),
     "shade": principled("lamp_shade", (0.95, 0.92, 0.86), 0.8, emission=(1.0, 0.78, 0.52), estr=0.0),
 }
+if DALYS:  # šviesesni sienų viršūs, kaip redaktoriaus 3D lange
+    M["cap"] = principled("wall_cap_light", (0.55, 0.51, 0.44), 0.8)
 
 
 # ---------------------------------------------------------------- geometry helpers (plan coordinates in, metres)
@@ -408,7 +423,7 @@ def place(mid, x, y, z=0.0, yaw=0.0, scale=1.0, height=None, coll=None):
 
 
 def in_balcony(x, y):
-    pts = PLAN["balcony"]["poly"]
+    pts = (PLAN.get("balcony") or {}).get("poly", [])
     inside = False
     j = len(pts) - 1
     for k in range(len(pts)):
@@ -505,7 +520,7 @@ if FILM:
 else:
     poly_slab("floor", WALLS["outline"], -0.3, 0.0, M["parquet"], M["slab"], bevel=0.0)
 STAGE[0] = "ceiling"
-ceiling = poly_slab("ceiling", WALLS["outline"], H, H + 0.2, M["wall"], M["wall"], INTERIOR, bevel=0.0)
+ceiling = None if NAMAS else poly_slab("ceiling", WALLS["outline"], H, H + 0.2, M["wall"], M["wall"], INTERIOR, bevel=0.0)
 STAGE[0] = "walls"
 if FILM:
     wall_blocks()
@@ -554,11 +569,17 @@ STAGE[0] = "openings"
 for o in map(snap, PLAN["openings"]):
     x0, x1, y0, y1, ax = o["x0"], o["x1"], o["y0"], o["y1"], o["axis"]
     kind = o["kind"]
-    head = DOOR if kind in ("door", "entrance") else WIN
-    box("lintel", x0, x1, y0, y1, head, H, M["wall"], bevel=0.002, cap=M["cap"])
+    zo = o.get("z0", 0.0)  # angos apačia ne ties grindimis (lauko durys pusaukščio aikštelėje)
+    head = zo + (o.get("head") or (DOOR if kind in ("door", "entrance") else WIN))
+    if head < H - 0.01:
+        box("lintel", x0, x1, y0, y1, head, H, M["wall"], bevel=0.002, cap=M["cap"])
     if kind == "entrance":
-        cyc = (y0 + y1) / 2
-        box("entrance_door", x0 + 0.02, x1 - 0.02, cyc - 0.03, cyc + 0.03, 0.0, head - 0.01, M["entrance"], bevel=0.004)
+        if ax == "x":
+            cyc = (y0 + y1) / 2
+            box("entrance_door", x0 + 0.02, x1 - 0.02, cyc - 0.03, cyc + 0.03, zo, head - 0.01, M["entrance"], bevel=0.004)
+        else:
+            cxc = (x0 + x1) / 2
+            box("entrance_door", cxc - 0.03, cxc + 0.03, y0 + 0.02, y1 - 0.02, zo, head - 0.01, M["entrance"], bevel=0.004)
         continue
     if kind == "door":
         lf = o.get("leaf")
@@ -569,7 +590,7 @@ for o in map(snap, PLAN["openings"]):
             else:
                 box("door_leaf", hx - 0.02, hx + 0.02, min(hy, ty), max(hy, ty), 0.01, head - 0.01, M["door"], bevel=0.004)
         continue
-    sill = o.get("sill", 0.0)
+    sill = o.get("sill", PLAN.get("sill", 0.0))
     if sill > 0:
         box("sill", x0, x1, y0, y1, 0.0, sill, M["wall"], bevel=0.002, cap=M["marble"])
     a0, a1 = (x0, x1) if ax == "x" else (y0, y1)
@@ -644,57 +665,58 @@ for c_ in PLAN.get("columns", []):
 
 # ---------------------------------------------------------------- terrace: a step down, deck, glass rail
 STAGE[0] = "balcony"
-B = PLAN["balcony"]
-poly_slab("balcony", B["poly"], BALC_Z - 0.25, BALC_Z, M["deck"], M["slab"])
-rail = B["rail"]
-for ra, rb in zip(rail, rail[1:]):
+B = PLAN.get("balcony")
+if B:
+    poly_slab("balcony", B["poly"], BALC_Z - 0.25, BALC_Z, M["deck"], M["slab"])
+for ra, rb in (zip(B["rail"], B["rail"][1:]) if B else []):
     seg_box("rail_glass", ra, rb, 0.016, BALC_Z, BALC_Z + 1.05, M["glass"])
     seg_box("rail_top", ra, rb, 0.05, BALC_Z + 1.05, BALC_Z + 1.09, M["black"], bevel=0.004)
 
 # ---------------------------------------------------------------- kitchen (back against y0 or y1)
 STAGE[0] = "builtin"
-K = PLAN["kitchen"]
-kx0, kx1, ky0, ky1 = K["run"]
-KBK = K.get("back", "y0")
-KAX = "x" if KBK in ("y0", "y1") else "y"          # the axis the run goes along
-ka0, ka1 = (kx0, kx1) if KAX == "x" else (ky0, ky1)  # along the wall
-kd0, kd1 = (ky0, ky1) if KAX == "x" else (kx0, kx1)  # across it
-fx0, fx1 = K.get("fridge", (ka0, ka0))
-KBACK = kd1 if KBK in ("y1", "x1") else kd0
-KS = -1.0 if KBK in ("y1", "x1") else 1.0
-KD = kd1 - kd0
-ux0, ux1 = (ka0, fx0) if fx0 > ka0 + 0.05 else (fx1, ka1)  # the units run on the side of the fridge column
+K = PLAN.get("kitchen")
+if K:
+    kx0, kx1, ky0, ky1 = K["run"]
+    KBK = K.get("back", "y0")
+    KAX = "x" if KBK in ("y0", "y1") else "y"          # the axis the run goes along
+    ka0, ka1 = (kx0, kx1) if KAX == "x" else (ky0, ky1)  # along the wall
+    kd0, kd1 = (ky0, ky1) if KAX == "x" else (kx0, kx1)  # across it
+    fx0, fx1 = K.get("fridge", (ka0, ka0))
+    KBACK = kd1 if KBK in ("y1", "x1") else kd0
+    KS = -1.0 if KBK in ("y1", "x1") else 1.0
+    KD = kd1 - kd0
+    ux0, ux1 = (ka0, fx0) if fx0 > ka0 + 0.05 else (fx1, ka1)  # the units run on the side of the fridge column
 
 
-def kbox(name, a0, a1, d0, d1, z0, z1, mat, **kw):
-    """A kitchen box from a0 to a1 along the wall and from depth d0 to d1 off it."""
-    if KAX == "x":
-        return box(name, a0, a1, KBACK + KS * d0, KBACK + KS * d1, z0, z1, mat, **kw)
-    return box(name, KBACK + KS * d0, KBACK + KS * d1, a0, a1, z0, z1, mat, **kw)
+    def kbox(name, a0, a1, d0, d1, z0, z1, mat, **kw):
+        """A kitchen box from a0 to a1 along the wall and from depth d0 to d1 off it."""
+        if KAX == "x":
+            return box(name, a0, a1, KBACK + KS * d0, KBACK + KS * d1, z0, z1, mat, **kw)
+        return box(name, KBACK + KS * d0, KBACK + KS * d1, a0, a1, z0, z1, mat, **kw)
 
 
-if fx1 > fx0:
-    kbox("fridge_column", fx0, fx1, 0.0, KD, 0.0, 2.3, M["oak"], bevel=0.004)
-kbox("plinth", ux0, ux1, 0.0, KD - 0.06, 0.0, 0.1, M["black"], bevel=0.002)
-kbox("base_units", ux0, ux1, 0.0, KD - 0.03, 0.1, 0.86, M["sage"], bevel=0.004)
-nu = int((ux1 - ux0) / 0.6) + 1
-for k in range(1, nu):
-    xx = ux0 + k * (ux1 - ux0) / nu
-    kbox("unit_seam", xx - 0.002, xx + 0.002, KD - 0.032, KD - 0.028, 0.12, 0.84, M["black"], bevel=0.0)
-kbox("worktop", ux0, ux1, 0.0, KD, 0.86, 0.9, M["marble"], bevel=0.004)
-kbox("splashback", ux0, ux1, 0.0, 0.02, 0.9, 1.48, M["marble"], bevel=0.002)
-kbox("wall_units", ux0, ux1, 0.0, 0.35, 1.48, 2.3, M["white"], bevel=0.004)
-kbox("wall_units_shelf", ux0, ux1, 0.0, 0.36, 1.47, 1.49, M["oak"], bevel=0.002)
-if "sink" in K:
-    sx = K["sink"]
-    kbox("sink", sx - 0.25, sx + 0.25, 0.12, 0.52, 0.86, 0.905, M["steel"], bevel=0.01)
-    kbox("sink_bowl", sx - 0.22, sx + 0.22, 0.15, 0.49, 0.75, 0.906, M["black"], bevel=0.0)
-    tb = KBACK + KS * 0.08
-    cyl("tap", *((sx, tb) if KAX == "x" else (tb, sx)), 0.018, 0.9, 1.22, M["black"])
-    kbox("tap_spout", sx - 0.012, sx + 0.012, 0.08, 0.3, 1.2, 1.225, M["black"], bevel=0.005)
-if "hob" in K:
-    hx = K["hob"]
-    kbox("hob", hx - 0.3, hx + 0.3, 0.08, 0.6, 0.9, 0.906, M["hob"], bevel=0.002)
+    if fx1 > fx0:
+        kbox("fridge_column", fx0, fx1, 0.0, KD, 0.0, 2.3, M["oak"], bevel=0.004)
+    kbox("plinth", ux0, ux1, 0.0, KD - 0.06, 0.0, 0.1, M["black"], bevel=0.002)
+    kbox("base_units", ux0, ux1, 0.0, KD - 0.03, 0.1, 0.86, M["sage"], bevel=0.004)
+    nu = int((ux1 - ux0) / 0.6) + 1
+    for k in range(1, nu):
+        xx = ux0 + k * (ux1 - ux0) / nu
+        kbox("unit_seam", xx - 0.002, xx + 0.002, KD - 0.032, KD - 0.028, 0.12, 0.84, M["black"], bevel=0.0)
+    kbox("worktop", ux0, ux1, 0.0, KD, 0.86, 0.9, M["marble"], bevel=0.004)
+    kbox("splashback", ux0, ux1, 0.0, 0.02, 0.9, 1.48, M["marble"], bevel=0.002)
+    kbox("wall_units", ux0, ux1, 0.0, 0.35, 1.48, 2.3, M["white"], bevel=0.004)
+    kbox("wall_units_shelf", ux0, ux1, 0.0, 0.36, 1.47, 1.49, M["oak"], bevel=0.002)
+    if "sink" in K:
+        sx = K["sink"]
+        kbox("sink", sx - 0.25, sx + 0.25, 0.12, 0.52, 0.86, 0.905, M["steel"], bevel=0.01)
+        kbox("sink_bowl", sx - 0.22, sx + 0.22, 0.15, 0.49, 0.75, 0.906, M["black"], bevel=0.0)
+        tb = KBACK + KS * 0.08
+        cyl("tap", *((sx, tb) if KAX == "x" else (tb, sx)), 0.018, 0.9, 1.22, M["black"])
+        kbox("tap_spout", sx - 0.012, sx + 0.012, 0.08, 0.3, 1.2, 1.225, M["black"], bevel=0.005)
+    if "hob" in K:
+        hx = K["hob"]
+        kbox("hob", hx - 0.3, hx + 0.3, 0.08, 0.6, 0.9, 0.906, M["hob"], bevel=0.002)
 
 # stumdomos stiklinės durys (plan.json -> sliding): bėgelis per visą angą, dvi varčios, viena pusiau atstumta
 for sd in PLAN.get("sliding", []):
@@ -707,6 +729,92 @@ for sd in PLAN.get("sliding", []):
 
 # ---------------------------------------------------------------- furniture
 DIRS = {"+x": Vector((1, 0)), "-x": Vector((-1, 0)), "+y": Vector((0, 1)), "-y": Vector((0, -1))}
+
+
+def _lin(hexv):
+    """sRGB (0xRRGGBB) → tiesinės spalvos trejetas."""
+    return tuple(((c / 255) / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4)
+                 for c in ((hexv >> 16) & 255, (hexv >> 8) & 255, hexv & 255))
+
+
+_KM = {}
+
+
+def key_mat(c):
+    """Dalies spalvos raktas (baldu_dalys.SPALVOS) → medžiaga: mediena ir audiniai su tekstūra, kita – lygi spalva."""
+    if c in _KM:
+        return _KM[c]
+    S = baldu_dalys.SPALVOS
+    if c == "wood":
+        m = M["oak"]
+    elif c == "woodD":
+        m = textured("oak_shade", "oak_veneer_01", 1.83, value=0.78, sat=0.85, rough=(0.8, 0.1))
+    elif c == "woodDk":
+        m = textured("oak_dark", "oak_veneer_01", 1.83, value=0.3, sat=0.7, rough=(0.8, 0.1))
+    elif c == "pine":
+        m = textured("pine", "oak_veneer_01", 1.83, value=1.3, sat=1.0, rough=(0.8, 0.1))
+    elif c == "cab":
+        m = textured("cabinet_wood", "oak_veneer_01", 1.83, value=1.25, sat=0.6, rough=(0.8, 0.1))
+    elif c in ("fabric", "fabricD", "pillow", "blanket", "rose"):
+        m = fabric("fabric_" + c, _lin(S[c]))
+    elif c == "linen":
+        m = M["linen"]
+    elif c == "white":
+        m = M["white"]
+    elif c == "ceramic":
+        m = M["ceramic"]
+    elif c == "metal":
+        m = M["steel"]
+    elif c == "dark":
+        m = principled("dark_matte", (0.03, 0.03, 0.03), 0.5)
+    elif c == "stone":
+        m = principled("stone", _lin(S["stone"]), 0.85)
+    elif c == "water":
+        m = principled("water_glass", _lin(S["water"]), 0.08)
+    elif c == "green":
+        m = M["sage"]
+    else:
+        m = M["oak"]
+    _KM[c] = m
+    return m
+
+
+def rbox(name, x0, x1, y0, y1, z0, z1, rr, mat, bevel=0.01, seg=3):
+    """Dėžė apvalintais kampais (plane): apvalintas kontūras, ištemptas į aukštį, viršaus briauna nuožulni."""
+    a, b = P(min(x0, x1), min(y0, y1)), P(max(x0, x1), max(y0, y1))
+    hx, hy, hz = abs(b.x - a.x) / 2, abs(b.y - a.y) / 2, abs(z1 - z0) / 2
+    r = min(rr, hx - 0.001, hy - 0.001)
+    if r < 0.004:
+        return box(name, x0, x1, y0, y1, z0, z1, mat, bevel=bevel, seg=seg)
+    pts, n = [], 8
+    for cx_, cy_, a0 in ((hx - r, hy - r, 0.0), (-hx + r, hy - r, 90.0), (-hx + r, -hy + r, 180.0), (hx - r, -hy + r, 270.0)):
+        for k in range(n + 1):
+            t = math.radians(a0 + 90.0 * k / n)
+            pts.append((cx_ + r * math.cos(t), cy_ + r * math.sin(t)))
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new((x, y, -hz)) for x, y in pts])
+    ext = bmesh.ops.extrude_face_region(bm, geom=[face])
+    bmesh.ops.translate(bm, verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)], vec=(0, 0, 2 * hz))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    o = _obj(name, bm, [mat])
+    o.location = ((a.x + b.x) / 2, (a.y + b.y) / 2, (z0 + z1) / 2)
+    return _finish(o, min(bevel, 0.45 * min(2 * hz, r)), seg)
+
+
+def build_parts(f):
+    """Baldas iš baldu_dalys.py dalių (tos pačios kaip redaktoriuje)."""
+    nm = f["type"]
+    for p in baldu_dalys.furniture_parts(f):
+        mat = key_mat(p.get("c", "wood"))
+        soft = p.get("soft")
+        if p["t"] == "box":
+            bv = 0.025 if soft else 0.005
+            if p.get("rr"):
+                rbox(nm, p["x0"], p["x1"], p["y0"], p["y1"], p["z0"], p["z1"], p["rr"], mat, bevel=bv, seg=4 if soft else 2)
+            else:
+                box(nm, p["x0"], p["x1"], p["y0"], p["y1"], p["z0"], p["z1"], mat, bevel=bv, seg=4 if soft else 2)
+        elif p["t"] == "cyl":
+            cyl(nm, p["x"], p["y"], p["r"], p["z0"], p["z1"], mat, bevel=0.004)
 
 
 def local_box(name, at, d, lx0, lx1, ly0, ly1, z0, z1, mat, **kw):
@@ -725,7 +833,7 @@ def rect_frame(f):
 
 
 def chair(f):
-    at, d = f["at"], DIRS[f["face"]]
+    at, d = f["at"], DIRS[f.get("face", "+y")]
     for sx_ in (-1, 1):
         for sy_ in (-1, 1):
             local_box("chair_leg", at, d, sx_ * 0.18 - 0.017, sx_ * 0.18 + 0.017, sy_ * 0.19 - 0.017, sy_ * 0.19 + 0.017, 0.0, 0.43, M["oak"], bevel=0.006)
@@ -789,7 +897,7 @@ def nightstand(f, interior=False):
 
 
 def wardrobe(f):
-    H = f.get("h", 2.4)
+    H = min(f.get("h", 2.4), PLAN["height"] - 0.05)
     box("wardrobe", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, H, M["white"], bevel=0.004)
     long_x = f["x1"] - f["x0"] >= f["y1"] - f["y0"]
     a0, a1 = (f["x0"], f["x1"]) if long_x else (f["y0"], f["y1"])
@@ -972,16 +1080,60 @@ def glb(f):
     return link(e)
 
 
-BUILD = {"glb": glb, "chair": chair, "sofa": sofa, "bed": bed, "nightstand": nightstand, "wardrobe": wardrobe, "tv_console": tv_console,
+def cabinet(f):
+    """Spintelė, lentyna ar įrenginys be stalviršio: paprasta dėžė (aukštis h, medžiaga material)."""
+    box("cabinet", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, min(f.get("h", 0.9), PLAN["height"] - 0.05), M[f.get("material", "oak")], bevel=0.006)
+
+
+# plano ženklai (namas-1): viryklė, plautuvė ar praustuvas, klozetas, vonia, apžiūros duobė, katilas, pirties krosnelė
+def hob(f):
+    box("stove_body", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, 0.85, M["white"], bevel=0.006)
+    box("hob", f["x0"] + 0.03, f["x1"] - 0.03, f["y0"] + 0.03, f["y1"] - 0.03, 0.85, 0.858, M["hob"], bevel=0.002)
+
+
+def sink(f):
+    w, d = f["x1"] - f["x0"], f["y1"] - f["y0"]
+    if max(w, d) >= 0.7 and min(w, d) >= 0.5:  # virtuvės plautuvė su spintele
+        box("sink_cabinet", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, 0.85, M["oak"], bevel=0.005)
+        box("sink_top", f["x0"], f["x1"], f["y0"], f["y1"], 0.85, 0.88, M["steel"], bevel=0.003)
+        box("sink_bowl", f["x0"] + 0.12, f["x1"] - 0.12, f["y0"] + 0.1, f["y1"] - 0.1, 0.875, 0.885, M["black"], bevel=0.0)
+        return
+    cx, cy = (f["x0"] + f["x1"]) / 2, (f["y0"] + f["y1"]) / 2
+    box("basin_foot", cx - 0.08, cx + 0.08, cy - 0.08, cy + 0.08, 0.0, 0.7, M["ceramic"], bevel=0.02)
+    box("basin", f["x0"], f["x1"], f["y0"], f["y1"], 0.7, 0.85, M["ceramic"], bevel=0.04, seg=4)
+
+
+def toilet_box(f):
+    box("toilet", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, 0.42, M["ceramic"], bevel=0.07, seg=5)
+
+
+def pit(f):
+    box("pit_cover", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, 0.012, M["cap"], bevel=0.002)
+
+
+def boiler(f):
+    box("boiler", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, f.get("h", 1.2), M["steel"], bevel=0.02, seg=3)
+
+
+def stove(f):
+    box("sauna_stove", f["x0"], f["x1"], f["y0"], f["y1"], 0.0, 0.75, M["black"], bevel=0.01)
+    box("sauna_stones", f["x0"] + 0.04, f["x1"] - 0.04, f["y0"] + 0.04, f["y1"] - 0.04, 0.75, 0.85, M["slab"], bevel=0.03, seg=3)
+
+
+BUILD = {"cabinet": cabinet, "hob": hob, "sink": sink, "toilet_box": toilet_box, "bath": bathtub, "pit": pit, "boiler": boiler, "stove": stove,
+         "glb": glb, "chair": chair, "sofa": sofa, "bed": bed, "nightstand": nightstand, "wardrobe": wardrobe, "tv_console": tv_console,
          "rug": rug, "coffee_table": coffee_table, "side_table": side_table, "dining_table": dining_table, "console": console,
          "shower": shower, "toilet": toilet, "vanity": vanity, "bathtub": bathtub, "washer": washer, "pendant": pendant}
 STAGE_OF = {"wardrobe": "builtin", "shower": "builtin", "toilet": "builtin", "vanity": "builtin", "bathtub": "builtin",
             "washer": "builtin", "tv_console": "builtin", "console": "builtin", "rug": "rug", "pendant": "ceiling",
             "plant": "decor", "model": "decor", "armchair": "decor"}
+baldu_dalys.set_walls(WALLS["walls"] + PLAN.get("piers", []))
 for f in PLAN["furniture"]:
     t = f["type"]
     STAGE[0] = STAGE_OF.get(t, "furniture")
-    if t in BUILD:
+    if DALYS and t in baldu_dalys.TIPAI:
+        build_parts(f)
+    elif t in BUILD:
         BUILD[t](f)
     elif t in ("plant", "model", "armchair"):
         x, y = f["at"]
@@ -1125,7 +1277,7 @@ wmp.inputs["Rotation"].default_value = (0, 0, math.radians(110))
 WL.new(env.outputs["Color"], bg.inputs["Color"])
 bg.inputs["Strength"].default_value = 0.7
 studio = WN.new("ShaderNodeBackground")
-studio.inputs["Color"].default_value = (0.84, 0.83, 0.81, 1)
+studio.inputs["Color"].default_value = (0.74, 0.8, 0.72, 1) if DALYS else (0.84, 0.83, 0.81, 1)
 lp = WN.new("ShaderNodeLightPath")
 cam_mix = WN.new("ShaderNodeMixShader")
 WL.new(bg.outputs[0], cam_mix.inputs[1])
@@ -1189,7 +1341,7 @@ def studio_light():
 
 # Kadro pritaikymas buto dydžiui: atstumai derinti butas-30 (kontūro ir balkono gabaritų įstrižainė 21,36 m) –
 # kitam butui kamera artėja proporcingai ir taikosi į gabaritų centrą.
-_bp = WALLS["outline"] + PLAN["balcony"]["poly"]
+_bp = WALLS["outline"] + (PLAN.get("balcony") or {}).get("poly", [])
 _bx, _by = [p_[0] for p_ in _bp], [p_[1] for p_ in _bp]
 FIT = math.hypot(max(_bx) - min(_bx), max(_by) - min(_by)) / 21.358
 BC = P((min(_bx) + max(_bx)) / 2, (min(_by) + max(_by)) / 2)

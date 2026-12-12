@@ -66,12 +66,14 @@ function centreLine(o) {
   return alongX ? { a: [o.x0, ym], b: [o.x1, ym] } : { a: [xm, o.y0], b: [xm, o.y1] };
 }
 
-export function buildModel(plan, walls) {
+export function buildModel(plan, walls, tri = null) {
   const H = plan.height ?? 2.65, DH = plan.door_head ?? 2.1, WH = plan.window_head ?? 2.45;
   const outline = walls.outline || [];
   const image = walls.image ? { src: walls.image, w: walls.image_size[0] / walls.px_per_m, h: walls.image_size[1] / walls.px_per_m } : null;
   // ribos: buto kontūras ir terasa; jei jų dar nėra – patalpos ir sienos; jei nėra nieko – brėžinio lapas
+  const stairs = plan.stairs || [];
   let pts = [...outline, ...((plan.balcony && plan.balcony.poly) || [])];
+  if (pts.length) for (const s of stairs) pts.push([s.x0, s.y0], [s.x1, s.y1]);
   if (!pts.length) {
     pts = [...(plan.rooms || []).flatMap(r => r.poly || []), ...(walls.walls || []).flatMap(w => [[w.x0, w.y0], [w.x1, w.y1]])];
     if (image) pts.push([0, 0], [image.w, image.h]);
@@ -132,5 +134,9 @@ export function buildModel(plan, walls) {
     balcony: plan.balcony || null,
     windows: plan.windows || [], sliding: plan.sliding || [],
     image,
+    // laiptai (2D – iš plano; 3D – su atžymomis iš trimatis.json, jei serveris jas davė) ir nuožulnios lubos
+    stairs, slopes: [...(plan.slopes || [])].sort((a, b) => a.y - b.y),
+    stairs3d: tri ? tri.laiptai : stairs.map(s => ({ ...s, z0: 0, z1: H, medziaga: 'concrete' })),
+    landings: tri ? tri.aiksteles : [], holes: tri ? tri.angos : [], finishes: (tri && tri.grindys) || {},
   };
 }

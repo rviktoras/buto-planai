@@ -55,3 +55,8 @@ Apėjimas: patikrinti du užrašytus matmenis (horizontalų ir vertikalų) ir i�
 Mažos raiškos nuotraukai (pavyzdinis 480 × 640) automatinis atsekimas duoda tik juodraštį. Kai plane yra matmenys ir
 plotai, patikimiau sienas surašyti iš skaičių ir pasitikrinti plotu (4,83 × 2,70 − 0,60 × 1,13 = 12,36 m² sutapo tiksliai),
 o pikselius naudoti tik tam, ko skaičiai nesako (langų vietos, sienų storiai).
+
+## Sulietų sienų negalima pjauti (2026-12-13)
+`scena3d.py` sienos (`extrude_rects`) – persidengiančių stačiakampių tūris, ne švarus kūnas. Boolean su didele dėže grąžino 80 m gabarito
+šiukšlę (kamera atsitraukė 285 m – tuščias kadras), `bisect` + užpildymas uždengė kambarius. Sprendimas `namas3d.py`: šlaituoto aukšto
+sienas perstatyti po vieną dėžę ir pjauti `bisect` (iškiliam kūnui veikia). Tuščias pilkas kadras → pirmiausia tikrink `--debug` eilutę „FIT“.

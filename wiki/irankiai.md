@@ -106,6 +106,39 @@ Kodas: `redaktorius/plano-veiksmai.js`. Jei keistos sienos, išsaugant kartu ra�
 Ribos: buto kontūras (`outline`), terasa ir langų indeksų įrašai (`plan.windows`) nekeičiami (patalpų kontūrai – jau taip, žr. žemiau) –
 pastūmus išorinę sieną ar fasadą juos reikia pataisyti atskirai; siena, kuri liečia angą šonu, kartu su anga nejuda.
 
+**Detalesni baldai ir pristatymo vaizdas (nuo 2026-12-13, kol kas tik redaktoriuje).** `baldai.js` dalys turi spalvos raktą `c`
+(mediena, audinys, patalynė, keramika… – `PART_COL` faile `modelis3d.js`, 2D – CSS klasės `c-<raktas>`), kampų apvalinimą `rr` ir žymą `soft`.
+Lova – rėmas, galvūgalis, čiužinys, antklodė, užtiesalas (`spalva`: `blanket` arba `rose`), pagalvės; sofa – pagrindas, atlošas, porankiai,
+sėdynės ir atlošo pagalvės; spintos ir komodos – ~0,5 m sekcijos su siūlėmis; `console` pagal pavadinimą: „stalas“ / „suolas“ – stalviršis su
+kojomis, „boileris“ / „katilas“ – metalinis korpusas, kita – korpusas. Nauji tipai redaktoriuje: `bath`, `sink`, `toilet_box`, `hob`, `boiler`,
+`stove`, `tv_console` (anksčiau – paprasta dėžė). Spalvotame 3D stiliuje – šviesios sienos ir jų viršus, parketas „eglute“, garaže betonas.
+2D lange – varnelė „Pristatymas“: tamsiai žalios sienos, patalpos nuspalvintos pagal paskirtį, nuspalvinti baldai, be indeksų, viršuje pavadinimas,
+dešinėje patalpų sąrašas su plotais ir bendras plotas (terasa į jį neįeina). „⤓ PNG“ atsisiunčia esamą 2D vaizdą (su indeksais arba pristatymo).
+Forma parenkama ir pagal pavadinimą: `console` – „kabykla“, „lentyna“ (atviros lentynos), „pirties suolai“ (du aukštai), „apvalus (stiklinis)
+staliukas“, „indaplovė“, „tamsi“ / „pušinė“ (medienos atspalvis); `sink` – „bidė“, „plautuvė / su spintele“, kita – pakabinamas praustuvas.
+Baldai žino artimiausią sieną (`setWallContext` → `wallSide`): klozeto bakelis, maišytuvas, TV ekranas ir viršutinis pirties suolas – prie sienos.
+Grindų danga 3D lange – iš `trimatis.json` → `grindys` (concrete / tile / sauna), jei projektas ją turi.
+Trūksta: redaktoriaus 3D lange baldai po šlaitu nenupjaunami; kėdės redaktoriuje visos žiūri į tą pačią pusę (Blender'yje – į stalą).
+
+**Baldų dalys Python'e (nuo 2026-12-13).** `irankiai/baldu_dalys.py` – tas pats `furnitureParts`, perrašytas į Python, kad atsisiunčiami
+lapai rodytų tas pačias formas kaip redaktorius. Naudoja:
+- `scena3d.py`, kai `BUTO_BALDAI=dalys` (`build_parts`, `key_mat` – spalvos raktas → medžiaga, `rbox` – dėžė apvalintais kampais); tada
+  ir sienų viršūs šviesesni, fonas žalsvas. `namas3d.py` tai įjungia pats (`--baldai seni` grąžina senas formas); butų `scena3d.py`
+  be kintamojo nesikeičia. Apžiūros duobė, glb modeliai, augalai, kilimai lieka senosioms funkcijoms.
+- `pristatymo_lapas.py` – 2D pristatymo lapas be indeksų (tamsiai žalios sienos, patalpų sąrašas su plotais dešinėje):
+  `python3 irankiai/pristatymo_lapas.py projektai/<projektas> [--aukstas id] [v1]` → `02-2d/pristatymas[-<aukštas>]-<ver>.png`.
+  Daromas tik iš patvirtinto plano; tvirtinimo lapas su indeksais lieka `planas2d.py`.
+Pakeitus `baldai.js` – tą patį pakeisk `baldu_dalys.py` ir palygink: naršyklėje kiekvienam baldui suskaičiuok dalių eilutės santrauką
+(tipas, koordinatės mm, `c`, `rr`, `minor`, `soft`, `inner`), Python'e – tą pačią iš `/api/planas/<projektas>`; 2026-12-13 visi 58 namas-1
+baldai sutapo. Serveris JSON iš `/failai/` neatiduoda (tik paveikslus), todėl lyginamos santraukos, ne failai.
+
+**3D lango „⤓ Vaizdas“ (nuo 2026-12-13)** kadrą ir išsaugo projekte (`03-3d/vaizdas-NN-…png`), ir iškart atsisiunčia; anksčiau tik išsaugodavo,
+ir vartotojui atrodė, kad „3D neatsisiunčia“.
+
+**Kadrų aplankas.** `namas3d.py --out <aplankas>` rašo kadrus ne į `03-3d/`, o kur nurodyta: bandymams – į laikiną aplanką, naujai versijai –
+į `03-3d/kadrai-v<N>/`, kad ankstesnės versijos kadrai liktų. `namo_lapai.py <projektas> v<N> <kadrų aplankas>` lapus vis tiek rašo į `03-3d/`.
+Redaktoriaus atsisiuntimų sąrašas rodo ir pristatymo lapą bei naujausio `kadrai-v*` viršaus kadrą.
+
 **Baldų modeliai (nuo 2026-12-07).** `redaktorius/vendor/kenney-furniture/` – Kenney Furniture Kit 2.0 (140 GLB modelių, 2,2 MB,
 CC0, kenney.nl; `License.txt` šalia). `index.json` su modelių gabaritais sudaro `python3 irankiai/kenney_sarasas.py`.
 Kataloge „＋ Baldas…“ – grupė „Modeliai (Kenney, CC0)“: 53 atrinkti modeliai su lietuviškais pavadinimais (`KENNEY` sąrašas
@@ -177,7 +210,7 @@ Ribos: 4 pusių rinkinio vienu mygtuku nėra; kadras nekarpomas (aplink butą li
 
 - `filmas.py` scenarijų ima iš `plan.json` → `film`: `duration`, `times`, `build` (statybos pradžia / laiko / skrydžio mastelis), `orbit`, `walk` (pirmas taškas – nusileidimo vieta), `dive_from`, `first_look`, `end_look`, `glances` ([atstumas keliu, taškas, plotis, stiprumas]). Be `film` – seno bandymo reikšmės. Papildomai: `speeds` (greitis kiekvienai `walk` atkarpai), `rise` (pabaigoje pakilimas pro lubas į viršų), `exposure` (ekspozicija viduje), `aplinka` (miesto siluetas ir žemė už langų: `aukstis`, `pastatai`, `medziai`). Įėjimas į kambarį = kelio taškas už durų ir atgal, lėtas greitis, `glances` taškas kambario viduje.
 - `filmas.py`: 9:16 ir 16:9 išbandyti (16:9 – `orbit.dist` 42); 4:5 ir 1:1 dar ne.
-- `planas2d.py` nebraižo durų varstymo krypties (stumdomas duris braižo iš `sliding`).
+- `planas2d.py` durų varstymo kryptį braižo tik su `rodyti_varstyma` (žr. žemiau); stumdomas duris braižo iš `sliding`.
 - Durų varčios 3D statomos iš `openings[].leaf` (vyris → galas), ne iš `varstymas` – pakeitus pusę, `leaf` reikia perrašyti ranka.
 - 4 pusių lapas ir „viršus greta plano“ kol kas sudedami vienkartiniu PIL skriptu – reikia įkelti į `irankiai/`.
 - Garso ir detalių skaitiklio (skill'o `score.py`, `hud.py`) dar nepritaikėme.
@@ -234,3 +267,75 @@ Keičiant versiją reikia atsisiųsti visus tris failus iš tos pačios versijos
 **Bendrinama kopija (nuo 2026-12-12).** `dalinimui/buto-planai/` – tai, kas keliama į GitHub. Atnaujinimas: `python3 dalinimui/atnaujinti.py`
 (kopijuoja `irankiai/` ir šešis wiki puslapius su pakeitimų taisyklėmis, tikrina asmeninius duomenis, perkuria PDF); `--tik-tikrinti` – tik patikra.
 `aplinka.md`, `index.md`, `log.md`, `CLAUDE.md`, `README.md`, `DIEGIMAS.md` kopijoje yra savi ir taisomi ranka. `irankiai/patikra.py` – ar kompiuteryje yra viskas, ko reikia.
+
+## Keli aukštai (2D lapas – nuo 2026-12-12, 3D ir redaktorius – nuo 2026-12-13)
+
+Pirmas projektas – `projektai/namas-1` (rūsys, 1 ir 2 aukštas). Būklė 2026-12-12:
+- **Nemoka:** `planas2d.py`, `scena3d.py`, redaktorius ir `serveris.py` skaito vieną `duomenys/plan.json` + `walls.json` = vieną aukštą.
+  Nėra laiptų (nei 2D ženklo, nei 3D tūrio, nei angos perdangoje), perdangų, aukšto atžymos (`scena3d.py` – vienas `height`, grindys ties z = 0),
+  stogo, fasadų, sklypo, rūsio grunto ir šviesduobių.
+- **Blueprint skill'e** laiptų ir kelių aukštų pavyzdžio nėra. Perimti galima tik principą: vila (`houses/villa/build.py`) – stogo plokštė
+  ir viršutinis tūris ant jos (`slab`), kiemo namas – stogas iš juostų (`roof_strip`). Laiptus reikės rašyti patiems.
+- **Sutarta su vartotoju:** vienas projektas, kiekvienam aukštui savo planas tuo pačiu formatu; pirma 2D lapas kiekvienam aukštui,
+  po tvirtinimo – 3D, kur aukštai rodomi išskleisti greta ir sudėti vienas ant kito (su laiptais ir perdangomis, be stogo).
+  Indeksai su aukšto raide: R (rūsys), A (1 aukštas), B (2 aukštas) – RK1, AD2, BL3; redaktorius tokius priima (1–8 raidės ar skaitmenys).
+- **Ką reikės pridėti:** aukštų sąrašą projekte (pavadinimas, raidė, grindų atžyma, aukštis), aukšto parinkimą `planas2d.py` ir redaktoriuje,
+  laiptų elementą (2D ženklas su kilimo rodykle + 3D pakopos + anga perdangoje), `scena3d.py` – statyti kelis planus su z poslinkiu
+  ir perdangomis, kadrus „išskleista“ ir „sudėta“. Esami vieno aukšto projektai turi veikti nepakeisti.
+
+**Kas padaryta 2026-12-12 (2D).** Kelių aukštų projekte kiekvienas aukštas guli `duomenys/aukstai/<id>/plan.json` + `walls.json`
+(+ `versijos/`), o `duomenys/aukstai.json` – sąrašas (id, raidė, pavadinimas, grindų atžyma `z`, aukštis). Formatas tas pats kaip buto,
+plius `plan.aukstas`, `plan.stairs` ir `plan.slopes`; visi aukštai toje pačioje koordinačių sistemoje.
+```bash
+python3 irankiai/planas2d.py $P v1 --aukstas rusys      # → 02-2d/planas-2d-rusys-v1.png
+```
+- `stairs`: `{id, x0, y0, x1, y1, axis: "x"|"y", up: "+x"|"-x"|"+y"|"-y", steps, pavadinimas, jungia, tikra}` – lape violetinis
+  stačiakampis su pakopomis ir rodykle kilimo kryptimi, legendoje skyrius LAIPTAI (S). Posūkio pakopos nebraižomos.
+- `slopes`: `[{y, h}]` – nuožulnių lubų ribos (punktyras per visą aukštą su užrašu h); kol kas tik horizontalios linijos.
+- `walls.json` → `lapo_didinimas` (numatyta 3): kai pabrėžis jau 150 tšk./m, rašyk 1.
+- Naujos `funkcija` reikšmės: `garazas`, `technine`, `laiptine`, `pirtis`. Lauko laiptai įtraukiami į lapo apkarpymą.
+- Pabrėžis kiekvienam aukštui ištiesinamas pagal keturis išorinio kontūro kampus (`cv2.getPerspectiveTransform`) projekto
+  skripte `projektai/namas-1/darbiniai/sudaryti_plana.py` – taip nuotraukos posvyris ir skirtingi masteliai nebetrukdo.
+- Vieno aukšto projektai nepakito (pavyzdinis lapas sugeneruotas iš naujo – toks pat dydis).
+Dar nėra: redaktorius ir `serveris.py` aukštų nemato (projektas be `duomenys/plan.json` sąraše nerodomas); `scena3d.py` – nei aukštų,
+nei laiptų, nei perdangų; bendro lapo su visais aukštais nėra. PDF puslapiai verčiami paveikslėliais per PDFKit (swift), žr. klaidos.md.
+
+**Redaktorius ir atsisiuntimas (nuo 2026-12-13).** `serveris.py` namo aukštus rodo kaip atskirus įrašus `namas@aukštas`
+(sąraše „namas-1 · aukstas-1“; adresas `?p=namas-1@aukstas-1`), skaito ir saugo `duomenys/aukstai/<id>/plan.json` (versijos – to aukšto
+`versijos/`). Viršuje – meniu „⬇ Atsisiųsti…“: naujausi to aukšto ir viso namo lapai (2D planas, 3D aukštas iš 4 pusių, 3D iš viršaus greta 2D,
+vienas kadras iš viršaus, visas namas, aukštai greta); butui – 2D lapas ir abu 3D lapai. Lapus sudaro `planas2d.py`, `namas3d.py` ir
+`namo_lapai.py` – redaktorius tik atiduoda paruoštus failus (`/failai/...?atsisiusti=1`).
+Redaktorius rodo laiptus (2D – kontūras, pakopos, rodyklė, indeksas; 3D – pakopos pagal `trimatis.json` atžymas, serveris jas
+atiduoda lauke `trimatis` jau perskaičiuotas nuo to aukšto grindų, kartu su aikštelėmis ir angomis perdangoje) ir nuožulnias lubas
+(2D – punktyras su „h=…“; 3D – sienų viršus nupjaunamas pagal `plan.slopes`). Laiptai ir šlaitai redaktoriuje tik rodomi, netaisomi.
+Apžiūros duobė (baldas `pit`, gylis `depth`, numatyta 1,2 m) – ir redaktoriuje, ir `namas3d.py` daroma į gylį: grindyse išpjaunama anga,
+žemiau – sienelės ir dugnas (Blender'yje anga išpjaunama ir šešėlių plokštumoje, kitaip ji uždengtų duobę).
+Trūksta: 3D lange – tik vienas aukštas; „Atsekti“ ir „Ištiesinti“ namo aukštui neveikia;
+redaktoriuje išsaugojus aukštą, 2D lapą ir Blender kadrus reikia sugeneruoti iš naujo (ir tai jau nauja, nepatvirtinta versija).
+
+**3D keliems aukštams (nuo 2026-12-13): `namas3d.py` + `namo_lapai.py`.**
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P irankiai/namas3d.py -- $P --samples 64 --res 2000x1380   # 23 kadrai, ~5 min
+python3 irankiai/namo_lapai.py $P v1     # → 03-3d/3d-sudeta-v1.png, 3d-isskleista-v1.png, 3d-virsus-ir-planas-<id>-v1.png
+```
+- `namas3d.py` kiekvieną aukštą stato tuo pačiu `scena3d.py` (vykdo jo kodą su `BUTO_DUOMENYS=<aukšto aplankas>` ir `BUTO_NAMAS=1`:
+  scena nevaloma, lubų nėra, kadrai nerenderinami), tada aukšto objektus pririša prie tuščio objekto `aukstas_<id>` ir pakelia į atžymą `z`.
+  Aukšto planas prieš tai papildomas laikinoje kopijoje (patvirtinti duomenys nekeičiami): bendras `centre`, aukštis iki kitos perdangos,
+  palangės, grindų dangos pagal patalpos `funkcija`, kėdžių ir baldų be `face` kryptys, `console` nuo 0,88 m → `cabinet`.
+- Kadrai: `aukstas_<id>_1_pv…4_sv` (vienas aukštas iš 4 pusių → lapas `3d-aukstas-<id>-vN.png`), `sudeta_1_pv…4_sv` (aukštai vienas ant kito), `isskleista_1_pv…4_sv` (aukštai greta viename lygyje, išrikiuoti skersai
+  žiūrėjimo krypties – kairėje žemiausias), `virsus_<id>` (vienas aukštas iš viršaus, kiti paslėpti). Kamera pati atsitraukia tiek,
+  kad tilptų visi rodomi objektai (`fit_camera`). Be kadrų sąrašo renderina visus; `--blend` išsaugo `03-3d/namas.blend`.
+- Projekto `duomenys/trimatis.json` – viskas, ko plane nėra, bet 3D reikia: `perdanga` (storis), `palanges` (aukštui `sill`, `head`),
+  `duru_apacia` (durys žemiau grindų – pusaukščio aikštelė), `angos_perdangoje`, `laiptai` (kiekvienam S indeksui aukštas, `z0`, `z1`,
+  medžiaga; `null` – tie patys laiptai jau nubraižyti kito aukšto plane), `aiksteles`, `terasos` (su turėklais), `baldu_medziagos`, `grindys`.
+  Laiptai be įrašo praleidžiami su įspėjimu „DĖMESIO“.
+- Nuožulnios lubos: `plan.slopes` imamos poromis (dvi linijos = vienas šlaitas), viskas virš šlaito plokštumos nupjaunama.
+  Sulietų sienų (`extrude_rects`) nei `bisect`, nei Boolean tvarkingai nepjauna, todėl tokio aukšto sienos perstatomos po vieną dėžę.
+- `scena3d.py` pakeitimai (butams nieko nekeičia): `balcony` ir `kitchen` nebeprivalomi; angos `z0` ir `head`, numatyta palangė `plan.sill`;
+  lauko durys `axis: "y"` piešiamos teisinga kryptimi; nauji baldų tipai `hob`, `sink`, `toilet_box`, `bath`, `pit`, `boiler`, `stove`,
+  `cabinet` (dėžė su `h` ir `material`); medžiagos `concrete`, `tile`, `sauna`; spinta nebeaukštesnė už patalpą.
+- Nėra: stogo, fasadų apdailos, grunto, laiptų posūkio pakopų ir turėklų, terasos atramų; klipui (`filmas.py`) keli aukštai nepritaikyti.
+
+**Durų varčios 2D lape (nuo 2026-12-13).** Jei `plan.json` turi `"rodyti_varstyma": true`, `planas2d.py` kiekvienoms durims su `leaf`
+braižo atvertą varčią ir lanką (oranžine). Seni projektai šio rakto neturi – jų lapai nesikeičia. `leaf` = `{hinge, to}`: vyris ties
+sienos paviršiumi toje pusėje, į kurią varstoma; `to` – varčios galas, atvėrus 90°.

@@ -1,7 +1,7 @@
 import { buildModel } from './duomenys.js';
 import { createPlan2D } from './planas2d.js';
 import { createModel3D, VIEWS } from './modelis3d.js';
-import { allFurniture, makeItem } from './baldai.js';
+import { allFurniture, makeItem, setWallContext } from './baldai.js';
 import * as PV from './plano-veiksmai.js';
 import { isRect, bboxOf, posOf, moveTo, rotateCW, resize, snapToWalls, clashes, KATALOGAS, kenneyCatalog, nextId } from './baldu-veiksmai.js';
 
@@ -50,17 +50,31 @@ async function main() {
   const url = new URL(location.href);
   const current = projects.includes(url.searchParams.get('p')) ? url.searchParams.get('p') : projects[0];
   const sel = $('proj');
-  for (const p of projects) { const o = document.createElement('option'); o.value = o.textContent = p; sel.appendChild(o); }
+  for (const p of projects) { const o = document.createElement('option'); o.value = p; o.textContent = p.replace('@', ' · '); sel.appendChild(o); }
   sel.value = current;
   if (!current) return showError('Projektų dar nėra – spauskite „＋ Naujas“ viršuje.');
 
   const data = await (await fetch(`/api/planas/${encodeURIComponent(current)}`)).json();
+  const root = data.saknis || current;          // projekto aplankas (namo aukštui „namas@aukštas“ – tik „namas“)
+  // Atsisiuntimas: naujausi šio aukšto ir viso namo 2D bei 3D lapai (juos sudaro planas2d.py ir Blender)
+  const dl = $('dl');
+  for (const l of data.lapai || []) { const o = document.createElement('option'); o.value = l.failas; o.textContent = `${l.pavadinimas} – ${l.failas.split('/').pop()}`; dl.appendChild(o); }
+  dl.hidden = !(data.lapai || []).length;
+  dl.onchange = () => {
+    if (!dl.value) return;
+    const a = document.createElement('a');
+    a.href = `/failai/${encodeURIComponent(root)}/${dl.value}?atsisiusti=1`;
+    a.download = `${root}-${dl.value.split('/').pop()}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    dl.value = '';
+  };
   const plan = data.plan;                       // tas pats objektas, kuris bus išsaugotas
   const wallsData = data.walls;                 // walls.json – išsaugomas tik jei sienos taisytos
   wallsData.walls = wallsData.walls || [];
   for (const k of ['furniture', 'openings', 'piers', 'columns', 'facade', 'sliding', 'rooms', 'zones']) plan[k] = plan[k] || [];
   let wallsDirty = false;
-  const M = buildModel(plan, wallsData);
+  const M = buildModel(plan, wallsData, data.trimatis);
+  setWallContext(M.solids.filter(s => s.wall));
   function showTotals() {
     const rooms = M.rooms.filter(r => r.funkcija !== 'terasa');
     const total = rooms.reduce((s, r) => s + (r.plotas || 0), 0);
@@ -249,7 +263,7 @@ async function main() {
   const ebar = $('ebar'), eId = $('eId'), eA = $('eA'), eB = $('eB');
   const ent = key => PV.find(plan, wallsData, key);
   function refreshStructure() {
-    Object.assign(M, buildModel(plan, wallsData));
+    Object.assign(M, buildModel(plan, wallsData, data.trimatis)); setWallContext(M.solids.filter(s => s.wall));
     walls = M.solids.filter(s => s.wall);
     p2d.drawStructure(); p2d.drawRooms(); showTotals(); showInfo();
     p2d.setEditItems(editOn ? PV.entities(plan, wallsData) : [], selE);
@@ -606,12 +620,16 @@ async function main() {
     onView: placePop,
   };
 
-  p2d = createPlan2D($('p2d'), M, current, cb);
+  p2d = createPlan2D($('p2d'), M, root, cb);
   // kol buto kontūras neatsektas (planas dar braižomas), brėžinys rodomas po apačia
   if (!M.outline.length && M.image) { $('under').value = 0.8; p2d.setUnderlay(0.8); }
   p2d.setFurnitureItems(items());
   new ResizeObserver(placePop).observe($('pane2d'));
   $('idx').onchange = e => p2d.setIndices(e.target.checked);
+  // Pristatymo vaizdas ir 2D atsisiuntimas
+  const presentInfo = () => ({ title: data.aukstoPavadinimas || root, sub: (data.aukstoPavadinimas ? root : 'ButoPlanai').toUpperCase() + ` / v${version}` });
+  $('present').onchange = e => p2d.setPresent(e.target.checked, presentInfo());
+  $('p2dPng').onclick = () => p2d.exportPng(`${current.replace('@', '-')}-${$('present').checked ? 'pristatymas' : 'planas'}-v${version}.png`).catch(err => showError(err.message));
   $('under').oninput = e => p2d.setUnderlay(+e.target.value);
   $('fit2d').onclick = () => p2d.fit();
   showInfo();
@@ -655,12 +673,18 @@ async function main() {
       const url = m3d.snapshot();
       const r = await fetch(`/api/vaizdas/${encodeURIComponent(current)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ButoPlanai': '1' },
-        body: JSON.stringify({ zyma: `${m3d.style}-v${version}`, duomenys: url.slice(url.indexOf(',') + 1) }),
+        body: JSON.stringify({ zyma: `${data.aukstas ? data.aukstas + '-' : ''}${m3d.style}-v${version}`, duomenys: url.slice(url.indexOf(',') + 1) }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.klaida || r.status);
       vaizdai = j.vaizdai;
-      shotMsg = `Išsaugota: <a href="/failai/${encodeURIComponent(current)}/${j.failas}" target="_blank">${j.failas}</a>${dirty ? ' <span class="warn">(kadre – dar neišsaugoti plano pakeitimai)</span>' : ''}`;
+      // tas pats kadras iškart ir atsisiunčiamas (kaip 2D „⤓ PNG“) – projekto aplanke lieka kopija
+      const dla = document.createElement('a');
+      const burl = URL.createObjectURL(await (await fetch(url)).blob());   // blob, ne data: adresas – dideliam PNG patikimiau
+      dla.href = burl; dla.download = `${root}-${j.failas.split('/').pop()}`;
+      document.body.appendChild(dla); dla.click(); dla.remove();
+      setTimeout(() => URL.revokeObjectURL(burl), 10000);
+      shotMsg = `Atsisiųsta ir išsaugota projekte: <a href="/failai/${encodeURIComponent(root)}/${j.failas}" target="_blank">${j.failas}</a>${dirty ? ' <span class="warn">(kadre – dar neišsaugoti plano pakeitimai)</span>' : ''}`;
     } catch (e) { shotMsg = `<span class="warn">Vaizdo išsaugoti nepavyko: ${e.message}</span>`; }
     shooting = false; renderSteps();
   }
@@ -695,7 +719,7 @@ async function main() {
       hint: () => (dirty ? '<span class="warn">Plane yra neišsaugotų pakeitimų.</span><button data-a="save">Išsaugoti planą</button>' : `Planas išsaugotas (v${version}).`)
         + '<button class="' + (dirty ? 'sec' : '') + '" data-a="shot">⤓ Išsaugoti 3D vaizdą</button>'
         + (shotMsg ? ` ${shotMsg}` : '')
-        + (vaizdai.length ? ` · Vaizdai (${vaizdai.length}): ` + vaizdai.slice(-4).map(f => `<a href="/failai/${encodeURIComponent(current)}/${f}" target="_blank">${f.replace('03-3d/', '')}</a>`).join(', ') : ' · Vaizdų dar nėra.') },
+        + (vaizdai.length ? ` · Vaizdai (${vaizdai.length}): ` + vaizdai.slice(-4).map(f => `<a href="/failai/${encodeURIComponent(root)}/${f}" target="_blank">${f.replace('03-3d/', '')}</a>`).join(', ') : ' · Vaizdų dar nėra.') },
   ];
   let traceMsg = '';
   async function autoTrace() {

@@ -86,6 +86,10 @@ o ko brėžinys nerodo – klausti. Peržiūrėk `darbiniai/atsekimas_dbg.png`.
 5. Sutikrink pats: sienos, durys, baldai ten, kur 2D lape. Tik tada atidaryk dešinėje.
 6. Interjero kadrai iš akių aukščio – tik jei vartotojas paprašo.
 
+**Kelių aukštų namas:** vietoj 3–4 žingsnių – `namas3d.py` ir `namo_lapai.py` (žr. [irankiai.md](irankiai.md)): lapas „sudėta“
+(4 pusės), lapas „greta“ (4 pusės) ir kiekvienam aukštui vaizdas iš viršaus greta jo 2D lapo. Prieš tai surašyk `duomenys/trimatis.json`
+ir vartotojui įvardyk, kas jame – prielaidos (palangių aukščiai, laiptų atžymos, aikštelės lygis).
+
 **Vartai:** vartotojas patvirtina 3D.
 
 ## 4 etapas – vaizdo klipas
@@ -111,3 +115,11 @@ Detalės ir kameros kelio taisyklės – [video.md](video.md).
 - `projektas.md` atitinka tikrą būseną (kas patvirtinta, kurios versijos, kas liko).
 - Wiki: naujos klaidos → [klaidos.md](klaidos.md), įrankio pakeitimai → [irankiai.md](irankiai.md), įrašai → [log.md](log.md).
 - Jei pasikeitė pati tvarka – šis puslapis ir `CLAUDE.md`.
+
+## Jei vartotojas pateikia patalpų nuotraukas (nuo 2026-12-13, namas-1)
+
+- Išpakuok į `01-planas/nuotraukos/`, sudėk į peržiūros lapus (po 12) ir peržiūrėk visas; `projektas.md` užrašyk, kuri nuotrauka kurią patalpą rodo.
+- Kuri patalpa nuotraukoje – nustatyk iš durų, langų ir lubų šlaito padėties, ne iš spėjimo; ko negali nustatyti – klausk.
+- Baldai iš nuotraukų – vis tiek pasiūlymai („?“, žali), vietos apytikslės; tvirtina vartotojas.
+- Nuotrauka gali paneigti tai, kas jau patvirtinta iš plano (namas-1: BB3 pasirodė bidė, virtuvė perstatyta, rasta byloje nesanti pastogė) –
+  pataisyk ir aiškiai pasakyk, kas pasikeitė. Dokumentų nuotraukų su asmens duomenimis nenaudok.

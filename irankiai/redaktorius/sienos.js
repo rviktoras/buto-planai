@@ -10,7 +10,7 @@ function axis(vals) {
   return { v: u.map(x => x / 1000), idx: new Map(u.map((x, i) => [x, i])) };
 }
 
-export function meshSolids(solids, cutOf) {
+export function meshSolids(solids, cutOf, extraY = []) {
   const clipped = [];
   for (const s of solids) {
     const cut = cutOf(s.cls);
@@ -22,7 +22,7 @@ export function meshSolids(solids, cutOf) {
     if (z.length) clipped.push({ s, z });
   }
   const X = axis(clipped.flatMap(c => [c.s.x0, c.s.x1]));
-  const Y = axis(clipped.flatMap(c => [c.s.y0, c.s.y1]));
+  const Y = axis([...clipped.flatMap(c => [c.s.y0, c.s.y1]), ...extraY]);
   const Z = axis([0, ...clipped.flatMap(c => c.z.flat())]);
   const nx = X.v.length - 1, ny = Y.v.length - 1, nz = Z.v.length - 1;
   const sides = [], tops = [], lines = [];

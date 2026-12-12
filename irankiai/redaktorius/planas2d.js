@@ -24,7 +24,7 @@ export function createPlan2D(svg, M, projektas, cb = {}) {
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
   const g = name => el('g', { class: name }, svg);
-  const gUnder = g('underlay'), gFloor = g('floors'), gFurn = g('furniture'), gWalls = g('walls'),
+  const gUnder = g('underlay'), gFloor = g('floors'), gStairs = g('stairs'), gFurn = g('furniture'), gWalls = g('walls'),
     gOpen = g('openings'), gLabels = g('labels'), gIdx = g('indices'), gDim = g('dims');
 
   // Originalus brėžinys po apačia
@@ -39,7 +39,7 @@ export function createPlan2D(svg, M, projektas, cb = {}) {
     gFloor.innerHTML = ''; roomEls.clear();
     for (const r of M.rooms) {
       const terrace = r.funkcija === 'terasa';
-      const p = el('polygon', { points: P(r.poly), class: terrace ? 'room terrace' : 'room', 'data-id': r.id }, gFloor);
+      const p = el('polygon', { points: P(r.poly), class: (terrace ? 'room terrace' : 'room') + (r.funkcija ? ` fn-${r.funkcija}` : ''), 'data-id': r.id }, gFloor);
       roomEls.set(r.id, p);
       p.addEventListener('pointerenter', () => cb.onHover && cb.onHover(r.id));
       p.addEventListener('pointerleave', () => cb.onHover && cb.onHover(null));
@@ -66,13 +66,13 @@ export function createPlan2D(svg, M, projektas, cb = {}) {
     for (const p of it.parts) {
       if (p.minor) continue;
       if (p.t === 'box') {
-        const cls = p.flat ? 'rug' : p.glass ? 'fglass' : p.inner ? 'inner' : '';
-        el('rect', { x: p.x0 * S, y: p.y0 * S, width: (p.x1 - p.x0) * S, height: (p.y1 - p.y0) * S, class: cls, rx: p.inner ? 12 : 0 }, gi);
+        const cls = p.pit ? 'pit' : p.flat ? 'rug' : p.glass ? 'fglass' : p.inner ? 'inner' : '';
+        el('rect', { x: p.x0 * S, y: p.y0 * S, width: (p.x1 - p.x0) * S, height: (p.y1 - p.y0) * S, class: cls + (p.c ? ` c-${p.c}` : ''), rx: p.rr ? Math.min(p.rr, (p.x1 - p.x0) / 2, (p.y1 - p.y0) / 2) * S : p.inner ? 12 : 0 }, gi);
         if (p.cross) {
           el('line', { x1: p.x0 * S, y1: p.y0 * S, x2: p.x1 * S, y2: p.y1 * S, class: 'thin' }, gi);
           el('line', { x1: p.x1 * S, y1: p.y0 * S, x2: p.x0 * S, y2: p.y1 * S, class: 'thin' }, gi);
         }
-      } else el('circle', { cx: p.x * S, cy: p.y * S, r: p.r * S }, gi);
+      } else el('circle', { cx: p.x * S, cy: p.y * S, r: p.r * S, class: p.c ? `c-${p.c}` : '' }, gi);
     }
     // nematomas plotas, už kurio baldą galima paimti (ir smulkų, pvz. kėdę)
     const pad = 4;
@@ -86,6 +86,36 @@ export function createPlan2D(svg, M, projektas, cb = {}) {
     for (const it of items) drawFurn(it);
   }
   setFurnitureItems(allFurniture(M));
+
+  // Laiptai (kontūras, pakopos, rodyklė kilimo kryptimi) ir nuožulnių lubų ribos (punktyras su aukščiu)
+  const gStIdx = el('g', {}, gIdx);
+  function drawStairs() {
+    gStairs.innerHTML = ''; gStIdx.innerHTML = '';
+    for (const s of M.stairs) {
+      el('rect', { x: s.x0 * S, y: s.y0 * S, width: (s.x1 - s.x0) * S, height: (s.y1 - s.y0) * S, class: 'stair' }, gStairs);
+      const n = s.steps || 10, up = s.up || '+y', ax = up[1], sg = up[0] === '+' ? 1 : -1;
+      for (let i = 1; i < n; i++) {
+        if (ax === 'y') { const y = (s.y0 + (s.y1 - s.y0) * i / n) * S; el('line', { x1: s.x0 * S, y1: y, x2: s.x1 * S, y2: y, class: 'stair-step' }, gStairs); }
+        else { const x = (s.x0 + (s.x1 - s.x0) * i / n) * S; el('line', { x1: x, y1: s.y0 * S, x2: x, y2: s.y1 * S, class: 'stair-step' }, gStairs); }
+      }
+      const cx = (s.x0 + s.x1) / 2 * S, cy = (s.y0 + s.y1) / 2 * S, m = 12, k = 9;
+      const [a, b] = ax === 'y' ? (sg > 0 ? [[cx, s.y0 * S + m], [cx, s.y1 * S - m]] : [[cx, s.y1 * S - m], [cx, s.y0 * S + m]])
+        : (sg > 0 ? [[s.x0 * S + m, cy], [s.x1 * S - m, cy]] : [[s.x1 * S - m, cy], [s.x0 * S + m, cy]]);
+      el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'stair-arrow' }, gStairs);
+      const head = ax === 'y' ? [[b[0] - k * 0.6, b[1] - sg * k], [b[0] + k * 0.6, b[1] - sg * k]] : [[b[0] - sg * k, b[1] - k * 0.6], [b[0] - sg * k, b[1] + k * 0.6]];
+      el('polygon', { points: [b, ...head].map(p => p.map(v => v.toFixed(1)).join(',')).join(' '), class: 'stair-head' }, gStairs);
+      if (s.id) { const t = el('text', { x: cx + (ax === 'y' ? 16 : 0), y: cy + (ax === 'y' ? 5 : -8), class: 'idx stair-idx' }, gStIdx); t.textContent = s.id; }
+    }
+    if (M.slopes.length) {
+      const xs = M.rooms.flatMap(r => (r.poly || []).map(p => p[0]));
+      const xa = (xs.length ? Math.min(...xs) : M.bbox.x0) * S, xb = (xs.length ? Math.max(...xs) : M.bbox.x1) * S;
+      for (const sl of M.slopes) {
+        el('line', { x1: xa, y1: sl.y * S, x2: xb, y2: sl.y * S, class: 'slope' }, gStairs);
+        el('text', { x: xa + 70, y: sl.y * S - 6, class: 'slope-text', 'text-anchor': 'middle' }, gStairs).textContent = `h=${sl.h.toFixed(2).replace('.', ',')}`;
+      }
+    }
+  }
+  drawStairs();
 
   // Sienos, langai, durys – perpiešiama, kai planas taisomas
   const gSIdx = el('g', {}, gIdx);
@@ -158,6 +188,32 @@ export function createPlan2D(svg, M, projektas, cb = {}) {
   }
   }
   drawLabels();
+
+  // Pristatymo vaizdo užrašai: pavadinimas virš plano, patalpų sąrašas su plotais dešinėje
+  let present = false, pinfo = {};
+  const LEG_W = 4.3 * S;
+  const vbP = () => ({ x: vb0.x, y: vb0.y - 0.35 * S, w: vb0.w + LEG_W, h: vb0.h + 0.35 * S });
+  const gLegend = g('legend');
+  function drawLegend() {
+    gLegend.innerHTML = '';
+    if (!present) return;
+    const T = (x, y, cls, text) => { el('text', { x, y, class: cls }, gLegend).textContent = text; };
+    const xl = M.bbox.x0 * S, yt = M.bbox.y0 * S;
+    if (pinfo.sub) T(xl, yt - 118, 'lg-sub', pinfo.sub);
+    T(xl, yt - 68, 'lg-title', pinfo.title || '');
+    const x = (M.bbox.x1 + 1.0) * S;
+    const rooms = M.rooms.filter(r => r.plotas), step = Math.min(64, ((M.bbox.y1 - M.bbox.y0) * S - 150) / Math.max(rooms.length, 1));
+    let y = yt + 26;
+    for (const r of rooms) {
+      T(x, y, 'lg-name', `${r.id}  ${r.pavadinimas || ''}`.slice(0, 44));
+      T(x, y + Math.min(27, step * 0.45), 'lg-area', `${lt(r.plotas)} m²`);
+      y += step;
+    }
+    const inner = rooms.filter(r => r.funkcija !== 'terasa'), total = inner.reduce((s, r) => s + r.plotas, 0);
+    T(x, y + 30, 'lg-name lg-mute', 'Patalpų plotas');
+    T(x, y + 68, 'lg-total', `${lt(total.toFixed(1))} m²`);
+    T(xl, (M.bbox.y1 + 1.45) * S, 'lg-note', pinfo.note || 'Matmenys apytiksliai – modelis nėra brėžinys.');
+  }
 
   // Šiaurės rodyklė ir mastelis
   const gN = g('north');
@@ -312,6 +368,39 @@ export function createPlan2D(svg, M, projektas, cb = {}) {
       const r = svg.getBoundingClientRect(), k = Math.max(vb.w / r.width, vb.h / r.height);
       return { x: r.width / 2 + (x * S - vb.x - vb.w / 2) / k, y: r.height / 2 + (y * S - vb.y - vb.h / 2) / k };
     },
-    fit() { vb = { ...vb0 }; applyVB(); },
+    fit() { vb = { ...(present ? vbP() : vb0) }; applyVB(); },
+    // Pristatymo vaizdas: spalvotas planas be indeksų, pavadinimas viršuje ir patalpų sąrašas su plotais dešinėje
+    setPresent(on, info = {}) {
+      present = !!on; pinfo = info;
+      svg.classList.toggle('present', present);
+      drawLegend();
+      vb = { ...(present ? vbP() : vb0) }; applyVB();
+    },
+    refreshLegend() { drawLegend(); },
+    // Dabartinis 2D vaizdas → PNG (SVG su įdėtais stiliais nupiešiamas į drobę)
+    async exportPng(name) {
+      const c = svg.cloneNode(true), box = present ? vbP() : vb0, k = Math.min(3, 4200 / box.w);
+      for (const e of c.querySelectorAll('.hit, .edit, .underlay, .dims')) e.remove();
+      c.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
+      c.setAttribute('width', Math.round(box.w * k)); c.setAttribute('height', Math.round(box.h * k));
+      c.removeAttribute('style'); c.removeAttribute('id');
+      const st = document.createElementNS(NS, 'style');
+      st.textContent = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+      c.insertBefore(st, c.firstChild);
+      const bg = document.createElementNS(NS, 'rect');
+      for (const [a, v] of Object.entries({ x: box.x, y: box.y, width: box.w, height: box.h, fill: present ? '#faf9f5' : '#ffffff' })) bg.setAttribute(a, v);
+      c.insertBefore(bg, st.nextSibling);
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml;charset=utf-8' }));
+      try {
+        const img = new Image();
+        await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('nepavyko nupiešti plano')); img.src = url; });
+        const cv = document.createElement('canvas'); cv.width = Math.round(box.w * k); cv.height = Math.round(box.h * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      } finally { URL.revokeObjectURL(url); }
+    },
   };
 }

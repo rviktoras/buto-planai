@@ -42,14 +42,104 @@ def saugus(bazė: Path, rel: str):
     return p if p == bazė.resolve() or bazė.resolve() in p.parents else None
 
 
+AUKSTAS = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+
+
+def aukstai(d: Path):
+    """Kelių aukštų projekto aukštų id (duomenys/aukstai.json tvarka), kuriems yra plan.json."""
+    f = d / "duomenys" / "aukstai.json"
+    if not f.is_file():
+        return []
+    try:
+        ids = [str(a.get("id", "")) for a in json.loads(f.read_text(encoding="utf-8")).get("aukstai", [])]
+    except (ValueError, AttributeError):
+        return []
+    return [i for i in ids if AUKSTAS.match(i) and (d / "duomenys" / "aukstai" / i / "plan.json").is_file()]
+
+
 def projektai():
-    return sorted(d.name for d in PROJEKTAI.iterdir() if (d / "duomenys" / "plan.json").is_file())
-
-
-def versijos(d: Path):
-    """Esamų versijų numeriai (duomenys/versijos/plan-vN.json)."""
+    """Butai – „vardas“, kelių aukštų namo aukštai – „vardas@aukštas“."""
     out = []
-    for f in (d / "duomenys" / "versijos").glob("plan-v*.json"):
+    for d in sorted(PROJEKTAI.iterdir()):
+        if (d / "duomenys" / "plan.json").is_file():
+            out.append(d.name)
+        elif d.is_dir():
+            out += [f"{d.name}@{a}" for a in aukstai(d)]
+    return out
+
+
+def rasti(vardas: str):
+    """„butas“ arba „namas@aukštas“ → (projekto aplankas, duomenų aplankas su plan.json, aukšto id arba None); nėra – None."""
+    pv, _, auk = vardas.partition("@")
+    d = saugus(PROJEKTAI, pv)
+    if d is None or d == PROJEKTAI or (auk and not AUKSTAS.match(auk)):
+        return None
+    dd = d / "duomenys" / "aukstai" / auk if auk else d / "duomenys"
+    return (d, dd, auk or None) if (dd / "plan.json").is_file() else None
+
+
+def lapai(d: Path, auk):
+    """Naujausi 2D ir 3D lapai atsisiuntimui (keliai nuo projekto šaknies): to aukšto ir viso namo."""
+    def naujausias(aplankas, pradžia):
+        rasta = [(int(m.group(1)), f) for f in (d / aplankas).glob(pradžia + "-v*.png")
+                 if (m := re.fullmatch(re.escape(pradžia) + r"-v(\d+)\.png", f.name))]
+        return f"{aplankas}/{max(rasta)[1].name}" if rasta else None
+    g = f"-{auk}" if auk else ""
+    eilės = [("2D planas su indeksais", naujausias("02-2d", "planas-2d" + g)),
+             ("2D pristatymo lapas (be indeksų)", naujausias("02-2d", "pristatymas" + g)),
+             ("3D – aukštas iš 4 pusių" if auk else "3D – 4 pusės", naujausias("03-3d", "3d-aukstas" + g if auk else "3d-4-puses")),
+             ("3D iš viršaus greta 2D", naujausias("03-3d", "3d-virsus-ir-planas" + g))]
+    if auk:
+        f = d / "03-3d" / f"render_virsus_{auk}.png"
+        kv = [(int(m.group(1)), k) for k in (d / "03-3d").glob("kadrai-v*") if (m := re.fullmatch(r"kadrai-v(\d+)", k.name))
+              and (k / f.name).is_file()]   # naujesnių versijų kadrai – atskiruose aplankuose (namas3d.py --out)
+        if kv:
+            f = max(kv)[1] / f.name
+        eilės += [("3D – aukštas iš viršaus (vienas kadras)", str(f.relative_to(d)) if f.is_file() else None),
+                  ("3D – visas namas, 4 pusės", naujausias("03-3d", "3d-sudeta")),
+                  ("3D – visi aukštai greta, 4 pusės", naujausias("03-3d", "3d-isskleista"))]
+    return [{"pavadinimas": t, "failas": f} for t, f in eilės if f]
+
+
+def trimatis(d: Path, auk):
+    """Redaktoriaus 3D langui: aukšto laiptai su atžymomis (z nuo to aukšto grindų), aikštelės ir angos perdangoje.
+    Šaltinis – duomenys/trimatis.json ir aukstai.json (tie patys, kuriuos skaito namas3d.py). Butui – None."""
+    if not auk:
+        return None
+    try:
+        T = json.loads((d / "duomenys" / "trimatis.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        T = {}
+    A = {a["id"]: a for a in json.loads((d / "duomenys" / "aukstai.json").read_text(encoding="utf-8"))["aukstai"]}
+    z = A[auk].get("z", 0.0)
+    planai = {i: json.loads((d / "duomenys" / "aukstai" / i / "plan.json").read_text(encoding="utf-8")) for i in aukstai(d)}
+    visi = {s["id"]: s for p in planai.values() for s in p.get("stairs", []) if "id" in s}
+    savi = planai[auk].get("stairs", [])
+    L = T.get("laiptai", {})
+    kertasi = lambda a, b: min(a["x1"], b["x1"]) - max(a["x0"], b["x0"]) > 0.05 and min(a["y1"], b["y1"]) - max(a["y0"], b["y0"]) > 0.05
+    lauk = []
+    for sid, c in L.items():
+        s = visi.get(sid)
+        if not s or not isinstance(c, dict):
+            continue
+        # savo plano laiptai arba tie patys laiptai, kito aukšto plane nubraižyti kitu indeksu (trimatis: null)
+        if any(t.get("id") == sid or (t.get("id") in L and L[t["id"]] is None and kertasi(s, t)) for t in savi):
+            lauk.append({**{k: s[k] for k in ("id", "x0", "y0", "x1", "y1", "up", "steps")}, "z0": round(c["z0"] - z, 3),
+                         "z1": round(c["z1"] - z, 3), "medziaga": c.get("medziaga", "concrete"), "pilnaviduriai": bool(c.get("pilnaviduriai"))})
+    for t in savi:  # laiptai be atžymų – per visą aukšto aukštį
+        if t.get("id") not in L:
+            lauk.append({**{k: t[k] for k in ("id", "x0", "y0", "x1", "y1", "up", "steps")}, "z0": 0.0,
+                         "z1": planai[auk].get("height", 2.65), "medziaga": "concrete", "pilnaviduriai": False})
+    angos = [{k: h[k] for k in ("x0", "y0", "x1", "y1")} for h in T.get("angos_perdangoje", {}).get(auk, [])]
+    aikšt = [{**{k: p[k] for k in ("x0", "y0", "x1", "y1")}, "z": round(p["z"] - z, 3)} for p in T.get("aiksteles", [])
+             if p.get("aukstas") == auk or any(kertasi(p, h) for h in angos)]
+    return {"laiptai": lauk, "aiksteles": aikšt, "angos": angos, "grindys": T.get("grindys", {}).get(auk, {})}
+
+
+def versijos(dd: Path):
+    """Esamų versijų numeriai (<duomenų aplankas>/versijos/plan-vN.json)."""
+    out = []
+    for f in (dd / "versijos").glob("plan-v*.json"):
         m = re.fullmatch(r"plan-v(\d+)\.json", f.name)
         if m:
             out.append(int(m.group(1)))
@@ -63,11 +153,13 @@ def rašyti(kelias: Path, tekstas: str):
     os.replace(tmp, kelias)
 
 
-def išsaugoti(d: Path, planas: dict, sienos: dict = None):
-    f = d / "duomenys" / "plan.json"
-    vdir = d / "duomenys" / "versijos"
+def išsaugoti(d: Path, planas: dict, sienos: dict = None, dd: Path = None):
+    """dd – duomenų aplankas (namo aukštui duomenys/aukstai/<id>); nenurodžius – d/duomenys."""
+    dd = dd or d / "duomenys"
+    f = dd / "plan.json"
+    vdir = dd / "versijos"
     vdir.mkdir(exist_ok=True)
-    esamos = versijos(d)
+    esamos = versijos(dd)
     if not esamos:  # originalas, koks buvo iki redaktoriaus
         (vdir / "plan-v1.json").write_bytes(f.read_bytes())
         esamos = [1]
@@ -79,7 +171,7 @@ def išsaugoti(d: Path, planas: dict, sienos: dict = None):
     if naujas.exists():
         raise FileExistsError(naujas.name)
     if sienos is not None:  # sienos keistos – ta pati versija ir walls.json
-        wf = d / "duomenys" / "walls.json"
+        wf = dd / "walls.json"
         if wf.is_file() and not list(vdir.glob("walls-v*.json")):
             (vdir / "walls-v1.json").write_bytes(wf.read_bytes())  # originalios sienos
         wt = json.dumps(sienos, indent=1, ensure_ascii=False)
@@ -87,7 +179,7 @@ def išsaugoti(d: Path, planas: dict, sienos: dict = None):
         rašyti(wf, wt)
     rašyti(naujas, tekstas)
     rašyti(f, tekstas)
-    return {"versija": n, "laikas": planas["_redaguota"], "failas": f"duomenys/versijos/{naujas.name}"}
+    return {"versija": n, "laikas": planas["_redaguota"], "failas": str(naujas.relative_to(d))}
 
 
 def naujas_projektas(k: dict):
@@ -158,9 +250,11 @@ def išsaugoti_vaizdą(d: Path, k: dict):
 
 
 class Tvarkyklė(BaseHTTPRequestHandler):
-    def _siųsti(self, kodas, turinys: bytes, tipas="application/json; charset=utf-8"):
+    def _siųsti(self, kodas, turinys: bytes, tipas="application/json; charset=utf-8", priedas=None):
         self.send_response(kodas)
         self.send_header("Content-Type", tipas)
+        if priedas:
+            self.send_header("Content-Disposition", f'attachment; filename="{priedas}"')
         self.send_header("Content-Length", str(len(turinys)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -169,7 +263,7 @@ class Tvarkyklė(BaseHTTPRequestHandler):
     def _json(self, duomenys, kodas=200):
         self._siųsti(kodas, json.dumps(duomenys, ensure_ascii=False).encode("utf-8"))
 
-    def _failas(self, kelias: Path):
+    def _failas(self, kelias: Path, atsisiųsti=False):
         if kelias is None or not kelias.is_file():
             return self._json({"klaida": "nerasta"}, 404)
         tipas = mimetypes.guess_type(kelias.name)[0] or "application/octet-stream"
@@ -177,7 +271,7 @@ class Tvarkyklė(BaseHTTPRequestHandler):
             tipas = "text/javascript; charset=utf-8"
         elif kelias.suffix in (".html", ".css"):
             tipas += "; charset=utf-8"
-        self._siųsti(200, kelias.read_bytes(), tipas)
+        self._siųsti(200, kelias.read_bytes(), tipas, re.sub(r"[^A-Za-z0-9._-]", "_", kelias.name) if atsisiųsti else None)
 
     def do_GET(self):
         kelias = unquote(urlparse(self.path).path)
@@ -190,19 +284,25 @@ class Tvarkyklė(BaseHTTPRequestHandler):
             return self._json(projektai())
         if kelias.startswith("/api/planas/"):
             vardas = kelias[len("/api/planas/"):]
-            d = saugus(PROJEKTAI, vardas)
-            if d is None or not (d / "duomenys" / "plan.json").is_file():
+            r = rasti(vardas)
+            if r is None:
                 return self._json({"klaida": "tokio projekto nėra"}, 404)
-            planas = json.loads((d / "duomenys" / "plan.json").read_text(encoding="utf-8"))
-            sienos_f = d / "duomenys" / "walls.json"
+            d, dd, auk = r
+            planas = json.loads((dd / "plan.json").read_text(encoding="utf-8"))
+            sienos_f = dd / "walls.json"
             sienos = json.loads(sienos_f.read_text(encoding="utf-8")) if sienos_f.is_file() else {}
-            return self._json({"projektas": vardas, "plan": planas, "walls": sienos,
-                               "versija": planas.get("_versija", 1), "versijos": versijos(d), "vaizdai": vaizdai(d)})
+            pav = None
+            if auk:
+                pav = next((a.get("pavadinimas") for a in json.loads((d / "duomenys" / "aukstai.json").read_text(encoding="utf-8"))["aukstai"]
+                            if a.get("id") == auk), None)
+            return self._json({"projektas": vardas, "saknis": d.name, "aukstas": auk, "aukstoPavadinimas": pav, "plan": planas, "walls": sienos,
+                               "versija": planas.get("_versija", 1), "versijos": versijos(dd), "vaizdai": vaizdai(d),
+                               "lapai": lapai(d, auk), "trimatis": trimatis(d, auk)})
         if kelias.startswith("/failai/"):
             f = saugus(PROJEKTAI, kelias[len("/failai/"):])
             if f is not None and f.suffix.lower() not in PAVEIKSLAI:
                 f = None
-            return self._failas(f)
+            return self._failas(f, atsisiųsti="atsisiusti" in urlparse(self.path).query)
         if kelias.startswith("/redaktorius/"):
             rel = kelias[len("/redaktorius/"):] or "index.html"
             return self._failas(saugus(REDAKTORIUS, rel))
@@ -226,9 +326,10 @@ class Tvarkyklė(BaseHTTPRequestHandler):
             except (ValueError, OSError) as e:
                 return self._json({"klaida": str(e)}, 400)
         if kelias.startswith("/api/vaizdas/"):
-            d = saugus(PROJEKTAI, kelias[len("/api/vaizdas/"):])
-            if d is None or d == PROJEKTAI or not (d / "duomenys" / "plan.json").is_file():
+            r = rasti(kelias[len("/api/vaizdas/"):])
+            if r is None:
                 return self._json({"klaida": "tokio projekto nėra"}, 404)
+            d = r[0]
             try:
                 ilgis = int(self.headers.get("Content-Length", "0"))
                 if not 0 < ilgis <= MAX_BREZINYS:
@@ -237,9 +338,12 @@ class Tvarkyklė(BaseHTTPRequestHandler):
             except (ValueError, OSError) as e:
                 return self._json({"klaida": str(e)}, 400)
         if kelias.startswith("/api/istiesinti/"):
-            d = saugus(PROJEKTAI, kelias[len("/api/istiesinti/"):])
-            if d is None or d == PROJEKTAI or not (d / "duomenys" / "plan.json").is_file():
+            r = rasti(kelias[len("/api/istiesinti/"):])
+            if r is None:
                 return self._json({"klaida": "tokio projekto nėra"}, 404)
+            if r[2]:
+                return self._json({"klaida": "kelių aukštų projekte šis veiksmas dar neveikia"}, 400)
+            d = r[0]
             try:
                 try:
                     import atsekimas
@@ -250,9 +354,12 @@ class Tvarkyklė(BaseHTTPRequestHandler):
             except (ValueError, OSError, KeyError) as e:
                 return self._json({"klaida": str(e)}, 400)
         if kelias.startswith("/api/atsekti/"):
-            d = saugus(PROJEKTAI, kelias[len("/api/atsekti/"):])
-            if d is None or d == PROJEKTAI or not (d / "duomenys" / "plan.json").is_file():
+            r = rasti(kelias[len("/api/atsekti/"):])
+            if r is None:
                 return self._json({"klaida": "tokio projekto nėra"}, 404)
+            if r[2]:
+                return self._json({"klaida": "kelių aukštų projekte šis veiksmas dar neveikia"}, 400)
+            d = r[0]
             try:
                 try:
                     import atsekimas          # reikia opencv-python ir numpy
@@ -264,9 +371,10 @@ class Tvarkyklė(BaseHTTPRequestHandler):
                 return self._json({"klaida": str(e)}, 400)
         if not kelias.startswith("/api/planas/"):
             return self._json({"klaida": "nerasta"}, 404)
-        d = saugus(PROJEKTAI, kelias[len("/api/planas/"):])
-        if d is None or d == PROJEKTAI or not (d / "duomenys" / "plan.json").is_file():
+        r = rasti(kelias[len("/api/planas/"):])
+        if r is None:
             return self._json({"klaida": "tokio projekto nėra"}, 404)
+        d, dd, _ = r
         try:
             ilgis = int(self.headers.get("Content-Length", "0"))
             if not 0 < ilgis <= MAX_DYDIS:
@@ -277,7 +385,7 @@ class Tvarkyklė(BaseHTTPRequestHandler):
                 return self._json({"klaida": "tai ne plan.json"}, 400)
             if sienos is not None and not (isinstance(sienos, dict) and isinstance(sienos.get("walls"), list)):
                 return self._json({"klaida": "tai ne walls.json"}, 400)
-            return self._json(išsaugoti(d, planas, sienos))
+            return self._json(išsaugoti(d, planas, sienos, dd))
         except (ValueError, OSError) as e:
             return self._json({"klaida": str(e)}, 500)
 
