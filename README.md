@@ -47,3 +47,5 @@ Išbandyta tik „Mac“ su Apple procesoriumi. Tikslūs diegimo žingsniai – 
 Kenney „Furniture Kit“ modeliai (CC0, `irankiai/redaktorius/vendor/kenney-furniture/`),
 three.js 0.162 (MIT, `irankiai/redaktorius/vendor/three/`),
 Poly Haven medžiagos (CC0, atsisiunčiamos diegiant).
+
+Pavyzdinis projektas `projektai/pavyzdinis/` (plano nuotrauka ir vaizdai) pridėtas tik iliustracijai – MIT licencija jam netaikoma.
