@@ -60,7 +60,7 @@ planą, vaizdus iš keturių pusių ir vaizdo klipą. Programuoti nereikia – j
 <div class="turinys">
   <div><span>1. Ką gausite</span><span>2</span></div>
   <div><span>2. Ko reikia</span><span>3</span></div>
-  <div><span>3. Diegimas: keturi žingsniai</span><span>4</span></div>
+  <div><span>3. Diegimas: trys žingsniai</span><span>4</span></div>
   <div><span>4. Pirmas butas: eiga nuo plano iki klipo</span><span>5</span></div>
   <div><span>5. Redaktorius naršyklėje ir pirkinių sąrašas</span><span>8</span></div>
   <div><span>6. Ką rašyti Claude: paruoštos frazės</span><span>9</span></div>
@@ -109,7 +109,7 @@ planą, vaizdus iš keturių pusių ir vaizdo klipą. Programuoti nereikia – j
   <tr><td><b>„Mac“ kompiuteris</b> su Apple procesoriumi (M1 ar naujesnis)</td><td>Išbandyta „MacBook Air“ su 24 GB atminties. „Windows“ ir senesniuose „Intel Mac“ nebandyta.</td><td>–</td></tr>
   <tr><td><b>Claude programa</b> su „Code“ skiltimi</td><td>Atsisiunčiama iš claude.ai/download. Reikia mokamo Claude plano, kuriame yra „Code“. Darbas su vienu butu sunaudoja nemažai plano limito.</td><td>Jūs</td></tr>
   <tr><td><b>Blender 5.3</b></td><td>Nemokama 3D programa, kuri piešia vaizdus ir klipą. Jos atidarinėti nereikės – ją valdo Claude.</td><td>Jūs</td></tr>
-  <tr><td><b>ButoPlanai aplankas</b></td><td>Taisyklės, skriptai, redaktorius ir pavyzdinis projektas. Apie 20 MB.</td><td>Jūs (atsisiunčiate ZIP)</td></tr>
+  <tr><td><b>ButoPlanai aplankas</b></td><td>Taisyklės, skriptai, redaktorius ir pavyzdinis projektas. Apie 35 MB.</td><td>Claude</td></tr>
   <tr><td>Python paketai</td><td>pillow, opencv-python, numpy, imageio-ffmpeg. Pats „Python“ „Mac“ kompiuteryje jau yra.</td><td>Claude</td></tr>
   <tr><td>„Blueprint“ priedas (skill)</td><td>Atviro kodo priedas, pagal kurį kuriama 3D scena. Dedamas į Claude nustatymų aplanką.</td><td>Claude</td></tr>
   <tr><td>Medžiagos ir augalai</td><td>Grindų, sienų tekstūros ir augalai iš „Poly Haven“, apie 150 MB, nemokami.</td><td>Claude</td></tr>
@@ -136,7 +136,7 @@ planą, vaizdus iš keturių pusių ir vaizdo klipą. Programuoti nereikia – j
 <!-- 3 -->
 <section class="sek">
 <span class="nr">3 skyrius</span>
-<h2>Diegimas: keturi žingsniai</h2>
+<h2>Diegimas: trys žingsniai</h2>
 <p>Ranka įdiegiate tik dvi programas. Visa kita atlieka Claude pagal vieną nukopijuotą sakinį ir prieš diegdamas pasako, ką diegs.</p>
 
 <div class="zingsnis"><div class="n">1</div><div>
@@ -149,18 +149,15 @@ planą, vaizdus iš keturių pusių ir vaizdo klipą. Programuoti nereikia – j
 </div></div>
 
 <div class="zingsnis"><div class="n">3</div><div>
-  <p><b>Atsisiųskite ButoPlanai aplanką.</b> Atidarykite <code>github.com/rviktoras/buto-planai</code>, spauskite žalią mygtuką <b>Code</b> ir <b>Download ZIP</b>. Atsisiųstą failą dukart spustelėkite – atsiras aplankas. Perkelkite jį, pavyzdžiui, į „Dokumentai“ ir pervadinkite į <code>ButoPlanai</code>.</p>
-  <p class="maza">GitHub paskyros tam nereikia.</p>
+  <p><b>Įklijuokite Claude vieną sakinį.</b> „Dokumentuose“ sukurkite tuščią aplanką <code>ButoPlanai</code>. Claude programoje atidarykite skiltį <b>Code</b>, pasirinkite tą aplanką ir įklijuokite žemiau esantį sakinį. Claude pats atsisiųs viską, ko reikia, ir pradės diegimą.</p>
+  <p class="maza">GitHub paskyros tam nereikia. Sakinį galima nukopijuoti iš puslapio github.com/rviktoras/buto-planai.</p>
 </div></div>
 
-<div class="zingsnis"><div class="n">4</div><div>
-  <p><b>Leiskite Claude paruošti kompiuterį.</b> Claude programoje atidarykite skiltį <b>Code</b>, pasirinkite aplanką <code>ButoPlanai</code> ir parašykite:</p>
-</div></div>
+<div class="rasyk"><b>Įklijuokite Claude</b><span>Atsisiųsk https://github.com/rviktoras/buto-planai (kaip archyvą, be git) į šį aplanką, perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.</span></div>
 
-<div class="rasyk"><b>Parašykite Claude</b><span>Perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.</span></div>
-
-<p>Claude paprašys leidimų vykdyti komandas – leiskite. Jis iš eilės:</p>
+<p>Claude paprašys leidimų atsisiųsti failus ir vykdyti komandas – leiskite. Jis iš eilės:</p>
 <ol>
+  <li>atsisiųs ButoPlanai aplanką iš GitHub (apie 35 MB);</li>
   <li>patikrins, ko trūksta;</li>
   <li>įdiegs keturis Python paketus;</li>
   <li>atsisiųs „Blueprint“ priedą ir medžiagas;</li>

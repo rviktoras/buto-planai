@@ -16,10 +16,10 @@ Tai sumažintas 28 sekundžių klipo vaizdas. Visas klipas (1920×1080): [docs/p
 ## Trumpai
 
 1. Įsidiekite Claude programą ir Blender (nemokamas).
-2. Atsisiųskite šį aplanką: `Code` → `Download ZIP`, išpakuokite.
-3. Claude programos „Code“ skiltyje atidarykite aplanką ir parašykite:
-   „Perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.“
-4. Įkelkite savo buto planą ir parašykite: „Čia mano buto planas. Noriu 2D plano, 3D vaizdų ir klipo.“
+2. Claude programos „Code“ skiltyje atidarykite tuščią aplanką (pvz., `Dokumentai/ButoPlanai`) ir įklijuokite:
+   „Atsisiųsk https://github.com/rviktoras/buto-planai (kaip archyvą, be git) į šį aplanką, perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.“
+   Claude pats atsisiųs šį aplanką ir pradės diegimą; jums liks spausti leidimus.
+3. Įkelkite savo buto planą ir parašykite: „Čia mano buto planas. Noriu 2D plano, 3D vaizdų ir klipo.“
 
 Išbandyta tik „Mac“ su Apple procesoriumi. Tikslūs diegimo žingsniai – [DIEGIMAS.md](DIEGIMAS.md).
 

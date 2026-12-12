@@ -10,14 +10,27 @@ Išbandyta: MacBook Air su Apple procesoriumi (M serija), macOS, Blender 5.3, Py
 1. **Claude programa.** Atsisiųskite iš <https://claude.ai/download>, prisijunkite. Reikia plano, kuriame yra „Code“ skiltis.
 2. **Blender.** Atsisiųskite iš <https://www.blender.org/download/> (macOS, Apple Silicon), atidarykite `.dmg` ir įtempkite
    Blender į `Applications`. Vieną kartą paleiskite ir uždarykite – macOS paklaus, ar leisti atidaryti.
-3. **Šis aplankas.** GitHub puslapyje: `Code` → `Download ZIP`, išpakuokite, pvz., į `Dokumentai/ButoPlanai`.
-4. Claude programoje atidarykite „Code“ skiltį, pasirinkite šį aplanką ir parašykite:
+3. **Vienas sakinys Claude.** Sukurkite tuščią aplanką, pvz., `Dokumentai/ButoPlanai`. Claude programoje atidarykite
+   „Code“ skiltį, pasirinkite tą aplanką ir įklijuokite:
 
-   > Perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.
+   > Atsisiųsk https://github.com/rviktoras/buto-planai (kaip archyvą, be git) į šį aplanką, perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.
+
+   Claude pats atsisiųs šį aplanką ir pradės diegimą. Prieš kiekvieną atsisiuntimą jis prašys leidimo – leiskite.
+
+Jei aplanką jau atsisiuntėte patys (GitHub puslapyje `Code` → `Download ZIP`), atidarykite jį „Code“ skiltyje ir parašykite:
+„Perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.“
 
 ## Ką daro Claude (tvarka)
 
 Prieš kiekvieną diegimą pasakyk vartotojui, kas bus įdiegta ir iš kur. Nieko nediek per `sudo`.
+
+0. Jei atidarytame aplanke dar nėra `CLAUDE.md` ir `irankiai/` – atsisiųsk šią repozitoriją tiesiai į atidarytą aplanką
+   (apie 35 MB). Naudok `curl` ir `tar` – jie „Mac“ yra visada, o `git` švariame kompiuteryje nėra:
+   ```bash
+   curl -L https://github.com/rviktoras/buto-planai/archive/refs/heads/main.tar.gz | tar -xz --strip-components 1
+   ```
+   Prieš tai patikrink, kad aplankas tuščias; jei jame yra vartotojo failų – paklausk, ar tikrai diegti čia.
+   Atsisiuntęs perskaityk `CLAUDE.md` – nuo šiol galioja jo taisyklės.
 
 1. Patikra:
    ```bash
@@ -59,6 +72,9 @@ Prieš kiekvieną diegimą pasakyk vartotojui, kas bus įdiegta ir iš kur. Niek
    python3 irankiai/serveris.py 8123
    ```
    Leisk fone ir atidaryk `http://localhost:8123/` – turi matytis projektas `pavyzdinis`.
+
+8. Pasakyk vartotojui, kad pirmam butui geriau pradėti naują pokalbį šiame aplanke – tada `CLAUDE.md` taisyklės
+   įkeliamos nuo pat pradžių.
 
 ## Jei kas nors nepavyksta
 
