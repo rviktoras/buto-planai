@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+projektai/*/04-video/*-kadrai/
+projektai/*/darbiniai/kontroliniai*/
+blueprint-out/

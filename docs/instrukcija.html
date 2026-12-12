@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<title>ButoPlanai – instrukcija</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1c1c1a; margin: 0; }
+  h1 { font-size: 27pt; line-height: 1.15; margin: 0 0 6pt; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 8pt; padding-top: 2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  .sek { break-before: page; }
+  .nr { display: inline-block; font-size: 9pt; font-weight: 600; color: #7a5a1e; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3pt; }
+  .ivadas { font-size: 12.5pt; color: #45453f; max-width: 150mm; }
+  figure { margin: 10pt 0 12pt; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 0.5pt solid #d9d6cc; border-radius: 3pt; }
+  figcaption { font-size: 8.8pt; color: #66665e; margin-top: 4pt; }
+  figure.tit img { width: 76%; margin: 0 auto; }
+  figure.siauras img { width: 40%; margin: 0 auto; }
+  figure.red img { width: 46%; margin: 0 auto; }
+  .dvi { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; align-items: start; }
+  .rasyk { background: #f4f1e8; border-left: 3pt solid #b98a2f; border-radius: 0 4pt 4pt 0; padding: 8pt 11pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .rasyk b { display: block; font-size: 8.3pt; letter-spacing: 0.07em; text-transform: uppercase; color: #7a5a1e; margin-bottom: 2pt; }
+  .rasyk span { font-size: 11pt; }
+  .pastaba { border: 0.5pt solid #d9d6cc; border-radius: 4pt; padding: 8pt 11pt; margin: 8pt 0 10pt; font-size: 9.8pt; break-inside: avoid; }
+  .pastaba b:first-child { color: #8a3b1f; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9.6pt; break-inside: avoid; }
+  th { text-align: left; font-weight: 600; border-bottom: 1pt solid #1c1c1a; padding: 4pt 6pt 4pt 0; }
+  td { border-bottom: 0.5pt solid #d9d6cc; padding: 5pt 6pt 5pt 0; vertical-align: top; }
+  .zingsnis { display: grid; grid-template-columns: 22pt 1fr; gap: 0 8pt; margin: 0 0 9pt; break-inside: avoid; }
+  .zingsnis .n { width: 20pt; height: 20pt; border-radius: 50%; background: #1c1c1a; color: #fff; font-weight: 600; font-size: 9.5pt; display: flex; align-items: center; justify-content: center; margin-top: 1pt; }
+  .zingsnis p:last-child { margin-bottom: 0; }
+  .klausimas { border: 0.5pt solid #c9c5b8; border-radius: 6pt; padding: 10pt 12pt; margin: 8pt 0 12pt; break-inside: avoid; }
+  .klausimas .q { font-weight: 600; margin-bottom: 6pt; }
+  .klausimas .o { border: 0.5pt solid #c9c5b8; border-radius: 5pt; padding: 5pt 9pt; margin-bottom: 4pt; font-size: 9.6pt; }
+  .klausimas .o b { display: block; }
+  .klausimas .o.pirmas { border-color: #1c1c1a; border-width: 1pt; }
+  code { font-family: Menlo, monospace; font-size: 9pt; background: #f1efe8; padding: 0.5pt 3pt; border-radius: 2pt; }
+  .turinys { margin-top: 16pt; font-size: 10.5pt; }
+  .turinys div { display: flex; justify-content: space-between; border-bottom: 0.5pt dotted #b9b6ab; padding: 3.5pt 0; }
+  .maza { font-size: 8.8pt; color: #66665e; }
+</style>
+</head>
+<body>
+
+<span class="nr">Instrukcija · 2026 m. gruodis</span>
+<h1>Iš buto plano – 2D planas, 3D vaizdai ir klipas</h1>
+<p class="ivadas">Kaip savo kompiuteryje pasileisti „ButoPlanai“ ir su Claude pagalba iš plano nuotraukos gauti sužymėtą
+planą, vaizdus iš keturių pusių ir vaizdo klipą. Programuoti nereikia – jūs atsakinėjate į klausimus ir tvirtinate etapus.</p>
+
+<figure class="tit">
+  <img src="img/3-3d.jpg" alt="Buto 3D vaizdai iš keturių pusių">
+  <figcaption>Pavyzdys: 42,52 m² butas, 3D vaizdai iš keturių pusių be lubų. Visi šios instrukcijos paveikslėliai – iš vieno projekto „pavyzdinis“, kuris yra aplanke.</figcaption>
+</figure>
+
+<div class="turinys">
+  <div><span>1. Ką gausite</span><span>2</span></div>
+  <div><span>2. Ko reikia</span><span>3</span></div>
+  <div><span>3. Diegimas: keturi žingsniai</span><span>4</span></div>
+  <div><span>4. Pirmas butas: eiga nuo plano iki klipo</span><span>5</span></div>
+  <div><span>5. Redaktorius naršyklėje ir pirkinių sąrašas</span><span>8</span></div>
+  <div><span>6. Ką rašyti Claude: paruoštos frazės</span><span>9</span></div>
+  <div><span>7. Jei kas nors nepavyksta</span><span>10</span></div>
+  <div><span>8. Ribos, apie kurias verta žinoti</span><span>10</span></div>
+</div>
+
+<!-- 1 -->
+<section class="sek">
+<span class="nr">1 skyrius</span>
+<h2>Ką gausite</h2>
+<p>Darbas eina keturiais etapais. Kiekvieną etapą patvirtinate žodžiu – be jūsų „tvirtinu“ Claude toliau neina.</p>
+
+<table>
+  <tr><th style="width:26%">Etapas</th><th>Ką gaunate</th><th style="width:30%">Jūsų darbas</th></tr>
+  <tr><td>1. Planas</td><td>Projekto aplankas su jūsų planu</td><td>Įkelti nuotrauką</td></tr>
+  <tr><td>2. 2D su indeksais</td><td>Lapas su patalpomis, durimis, langais, baldais ir legenda</td><td>Atsakyti į klausimus, patvirtinti</td></tr>
+  <tr><td>3. 3D iš 4 pusių</td><td>Keturi vaizdai be lubų ir vaizdas iš viršaus greta plano</td><td>Peržiūrėti, patvirtinti</td></tr>
+  <tr><td>4. Vaizdo klipas</td><td>mp4 failas (16:9, 9:16 ar kitas formatas), su užrašais arba be</td><td>Pasirinkti scenarijų ir formatą, peržiūrėti juodraštį, patvirtinti</td></tr>
+</table>
+
+<div class="dvi">
+  <figure>
+    <img src="img/1-planas.jpg" alt="Buto plano nuotrauka">
+    <figcaption><b>1. Planas.</b> Jūsų nuotrauka ar skenuotas brėžinys. Tinka ir kreivai nufotografuotas – jis ištiesinamas.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/2-2d.jpg" alt="2D planas su indeksais">
+    <figcaption><b>2. 2D planas su indeksais.</b> Patalpos K1, K2…, durys D1…, langai L1…, baldai B1… Šiais indeksais vėliau sakote pataisymus.</figcaption>
+  </figure>
+</div>
+<figure class="siauras">
+  <img src="img/4-klipas.jpg" alt="Klipo kadrai">
+  <figcaption><b>4. Vaizdo klipas.</b> Šeši kadrai iš 28 sekundžių klipo: planas, butas „pasistato“ ant plano, kamera nusileidžia į svetainę ir nueina į miegamąjį. 3 etapo (3D vaizdų) pavyzdys – tituliniame puslapyje.</figcaption>
+</figure>
+
+</section>
+
+<!-- 2 -->
+<section class="sek">
+<span class="nr">2 skyrius</span>
+<h2>Ko reikia</h2>
+
+<table>
+  <tr><th style="width:30%">Kas</th><th>Paaiškinimas</th><th style="width:26%">Kas diegia</th></tr>
+  <tr><td><b>„Mac“ kompiuteris</b> su Apple procesoriumi (M1 ar naujesnis)</td><td>Išbandyta „MacBook Air“ su 24 GB atminties. „Windows“ ir senesniuose „Intel Mac“ nebandyta.</td><td>–</td></tr>
+  <tr><td><b>Claude programa</b> su „Code“ skiltimi</td><td>Atsisiunčiama iš claude.ai/download. Reikia mokamo Claude plano, kuriame yra „Code“. Darbas su vienu butu sunaudoja nemažai plano limito.</td><td>Jūs</td></tr>
+  <tr><td><b>Blender 5.3</b></td><td>Nemokama 3D programa, kuri piešia vaizdus ir klipą. Jos atidarinėti nereikės – ją valdo Claude.</td><td>Jūs</td></tr>
+  <tr><td><b>ButoPlanai aplankas</b></td><td>Taisyklės, skriptai, redaktorius ir pavyzdinis projektas. Apie 20 MB.</td><td>Jūs (atsisiunčiate ZIP)</td></tr>
+  <tr><td>Python paketai</td><td>pillow, opencv-python, numpy, imageio-ffmpeg. Pats „Python“ „Mac“ kompiuteryje jau yra.</td><td>Claude</td></tr>
+  <tr><td>„Blueprint“ priedas (skill)</td><td>Atviro kodo priedas, pagal kurį kuriama 3D scena. Dedamas į Claude nustatymų aplanką.</td><td>Claude</td></tr>
+  <tr><td>Medžiagos ir augalai</td><td>Grindų, sienų tekstūros ir augalai iš „Poly Haven“, apie 150 MB, nemokami.</td><td>Claude</td></tr>
+</table>
+
+<h3>Ko reikia iš jūsų apie butą</h3>
+<ul>
+  <li><b>Plano nuotrauka arba skenuotas brėžinys</b> (JPG, PNG). Kuo ryškesnė, tuo mažiau klausimų.</li>
+  <li><b>Bent vienas žinomas matmuo</b> – pavyzdžiui, kambario plotis. Jei matmenys užrašyti plane, to pakanka.</li>
+  <li>Žinojimas, ko plane nesimato: kur virtuvė, į kurią pusę atsidaro durys, kelintas aukštas. Claude to paklaus.</li>
+</ul>
+
+<h3>Kiek tai trunka</h3>
+<table>
+  <tr><th style="width:38%">Darbas</th><th>Trukmė pavyzdiniame bute (42 m²)</th></tr>
+  <tr><td>Diegimas</td><td>Didžiąją dalį laiko užima atsisiuntimai. Pirmas bandomasis vaizdas po įdiegimo – apie 3 minutes, vėliau sekundės.</td></tr>
+  <tr><td>3D vaizdas (vienas)</td><td>Nuo 5 iki 35 sekundžių, priklauso nuo raiškos.</td></tr>
+  <tr><td>Klipo juodraštis (maža raiška)</td><td>Kelios minutės.</td></tr>
+  <tr><td>Galutinis klipas 1920×1080</td><td>28 sekundžių klipas (840 kadrų) – maždaug 1,5–2,5 valandos. Tuo metu kompiuteris turi būti įjungtas ir neužmigdytas.</td></tr>
+</table>
+<p class="maza">2 etapo (klausimų ir pataisymų) trukmė nematuota – ji priklauso nuo to, kiek dalykų plane nesimato ir kiek kartų taisote.</p>
+</section>
+
+<!-- 3 -->
+<section class="sek">
+<span class="nr">3 skyrius</span>
+<h2>Diegimas: keturi žingsniai</h2>
+<p>Ranka įdiegiate tik dvi programas. Visa kita atlieka Claude pagal vieną nukopijuotą sakinį ir prieš diegdamas pasako, ką diegs.</p>
+
+<div class="zingsnis"><div class="n">1</div><div>
+  <p><b>Įdiekite Claude programą.</b> Atidarykite <code>claude.ai/download</code>, atsisiųskite „Mac“ versiją, įtempkite į „Applications“ ir prisijunkite. Programos viršuje turi būti skiltis <b>Code</b>.</p>
+</div></div>
+
+<div class="zingsnis"><div class="n">2</div><div>
+  <p><b>Įdiekite Blender.</b> Atidarykite <code>blender.org/download</code>, pasirinkite <b>macOS – Apple Silicon</b>. Atsisiųstą failą atidarykite ir Blender piktogramą įtempkite į „Applications“.</p>
+  <p>Vieną kartą Blender paleiskite ir uždarykite. „macOS“ paklaus, ar tikrai atidaryti iš interneto atsisiųstą programą – sutikite. Daugiau Blender atidarinėti nereikės.</p>
+</div></div>
+
+<div class="zingsnis"><div class="n">3</div><div>
+  <p><b>Atsisiųskite ButoPlanai aplanką.</b> Atidarykite <code>github.com/rviktoras/buto-planai</code>, spauskite žalią mygtuką <b>Code</b> ir <b>Download ZIP</b>. Atsisiųstą failą dukart spustelėkite – atsiras aplankas. Perkelkite jį, pavyzdžiui, į „Dokumentai“ ir pervadinkite į <code>ButoPlanai</code>.</p>
+  <p class="maza">GitHub paskyros tam nereikia.</p>
+</div></div>
+
+<div class="zingsnis"><div class="n">4</div><div>
+  <p><b>Leiskite Claude paruošti kompiuterį.</b> Claude programoje atidarykite skiltį <b>Code</b>, pasirinkite aplanką <code>ButoPlanai</code> ir parašykite:</p>
+</div></div>
+
+<div class="rasyk"><b>Parašykite Claude</b><span>Perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.</span></div>
+
+<p>Claude paprašys leidimų vykdyti komandas – leiskite. Jis iš eilės:</p>
+<ol>
+  <li>patikrins, ko trūksta;</li>
+  <li>įdiegs keturis Python paketus;</li>
+  <li>atsisiųs „Blueprint“ priedą ir medžiagas;</li>
+  <li>nupieš bandomąjį pavyzdinio buto vaizdą ir jį parodys;</li>
+  <li>paleis redaktorių naršyklėje.</li>
+</ol>
+
+<div class="pastaba"><b>Jei „Mac“ pasiūlo įdiegti „Command Line Developer Tools“</b> – sutikite. Tai „Apple“ įrankių rinkinys, be kurio neveikia „Python“. Diegimas trunka apie 5–10 minučių, po jo parašykite Claude „tęsk“.</div>
+
+<h3>Kaip žinoti, kad viskas pavyko</h3>
+<p>Claude parodo patikros sąrašą, kuriame visos eilutės pažymėtos varnele, ir pavyzdinio buto vaizdą iš viršaus. Patikrą bet kada galite paprašyti pakartoti:</p>
+<div class="rasyk"><b>Parašykite Claude</b><span>Paleisk patikrą ir pasakyk, ar ko nors trūksta.</span></div>
+</section>
+
+<!-- 4 -->
+<section class="sek">
+<span class="nr">4 skyrius</span>
+<h2>Pirmas butas: eiga nuo plano iki klipo</h2>
+<p>Visas darbas vyksta viename pokalbyje Claude programos „Code“ skiltyje, atidarius aplanką <code>ButoPlanai</code>. Rezultatai atsidaro dešinėje pusėje, klausimai pateikiami mygtukais.</p>
+
+<h3>1 etapas. Įkelkite planą</h3>
+<p>Plano nuotrauką įtempkite į pokalbio langą ir parašykite:</p>
+<div class="rasyk"><b>Parašykite Claude</b><span>Čia mano buto planas. Projektą pavadink „zirmunu“. Noriu 2D plano, 3D vaizdų ir klipo.</span></div>
+<p>Pavadinimą sugalvokite patys – vienas žodis be lietuviškų raidžių ir tarpų. Tokiu vardu atsiras aplankas <code>projektai/zirmunu</code>, kuriame bus viskas apie šį butą.</p>
+<p>Jei plane nėra užrašytų matmenų, iškart pridėkite bent vieną: „svetainės plotis 4,84 m“.</p>
+
+<h3>2 etapas. 2D planas su indeksais</h3>
+<p>Claude nuskaito sienas, duris, langus ir pasiūlo patalpų paskirtį bei baldus. Ko plane nesimato, jis nespėlioja – pažymi klaustuku ir klausia. Klausimas atrodo maždaug taip:</p>
+
+<div class="klausimas">
+  <div class="q">Kur stovi virtuvė patalpoje K1 (27,20 m²)?</div>
+  <div class="o pirmas"><b>Palei apatinę sieną (rekomenduoju)</b>Ten plane pažymėta plautuvė, ilgis 2,6 m.</div>
+  <div class="o"><b>Palei kairę sieną prie lango L3</b>Daugiau šviesos, bet trumpesnis stalviršis.</div>
+  <div class="o"><b>Kita</b>Parašykite savo žodžiais.</div>
+</div>
+
+<ul>
+  <li><b>Pirmas variantas – Claude rekomendacija</b> su paaiškinimu. Galite rinktis kitą arba atsakyti savo žodžiais.</li>
+  <li>Po kiekvieno klausimų rato dešinėje atsidaro <b>nauja lapo versija</b> (v1, v2, v3…). Senos lieka aplanke.</li>
+  <li>Pataisymus sakykite <b>indeksais</b>: „B7 perkelk prie L6“, „D3 – varstomos, 80 cm pločio“, „K2 yra vonia, ne sandėliukas“.</li>
+  <li>Baldus galima pakeisti tikromis prekėmis su matmenimis ir kainomis: „Keisk baldus prekėmis“.</li>
+</ul>
+
+<figure>
+  <img src="img/2-2d.jpg" alt="Patvirtintas 2D lapas">
+  <figcaption>Patvirtintas pavyzdinio buto lapas (devinta versija): patalpos K1–K4, durys D1–D4, langai, baldai B1–B12 ir legenda dešinėje.</figcaption>
+</figure>
+
+<p>Kai lape nelieka nė vieno klaustuko ir viskas tinka, parašykite:</p>
+<div class="rasyk"><b>Parašykite Claude</b><span>Tvirtinu v9.</span></div>
+<div class="pastaba"><b>Svarbu:</b> patvirtinus 2D planą indeksai nebekeičiami. Baldus ir vėliau galima stumdyti ar keisti, bet B7 liks B7.</div>
+
+<h3>3 etapas. 3D vaizdai iš keturių pusių</h3>
+<p>Patvirtinus planą Claude nupiešia butą be lubų iš keturių kampų ir iš viršaus. Vaizdai atsidaro dešinėje, o Claude pats išvardija silpnas vietas, kurias mato.</p>
+<p>Pataisymai sakomi taip pat, kaip 2 etape: „spinta B7 per aukšta“, „sofa B8 turi žiūrėti į langą“. Po pataisymo gaunate naują versiją. Kai tinka:</p>
+<div class="rasyk"><b>Parašykite Claude</b><span>Tvirtinu 3D v3.</span></div>
+
+<h3>4 etapas. Vaizdo klipas</h3>
+<p>Klipas kuriamas penkiais žingsniais, kad ilgas galutinis piešimas būtų paleistas tik tada, kai viskas sutarta.</p>
+
+<table>
+  <tr><th style="width:5%">#</th><th style="width:27%">Žingsnis</th><th>Kas vyksta</th></tr>
+  <tr><td>1</td><td>Scenarijus ir nustatymai</td><td>Claude pasiūlo kameros kelią ir mygtukais paklausia formato (16:9 „YouTube“ ar svetainei, 9:16 telefonui), ar reikia užrašų su patalpų pavadinimais ir plotais, garso ir kelinto aukšto butas.</td></tr>
+  <tr><td>2</td><td>Kontroliniai kadrai</td><td>Keli atskiri kadrai iš svarbiausių klipo vietų. Čia pigiausia pastebėti, kad kamera žiūri į sieną ar eina per baldą.</td></tr>
+  <tr><td>3</td><td>Juodraštis</td><td>Visas klipas maža raiška, paruošiamas per kelias minutes. Žiūrėkite tempą ir kelią, ne vaizdo kokybę.</td></tr>
+  <tr><td>4</td><td>Pataisymai</td><td>„Per ilgai žiūri į spintą“, „pabaigoje parodyk lovą“, „lėčiau svetainėje“. Po pataisymų – naujas juodraštis.</td></tr>
+  <tr><td>5</td><td>Galutinis klipas</td><td>Parašote „Tvirtinu, renderink“. Piešimas trunka 1,5–2,5 valandos fone; Claude praneša, kai baigta, ir atsiunčia mp4 failą.</td></tr>
+</table>
+
+<div class="pastaba"><b>Kol piešiamas galutinis klipas:</b> neuždarykite Claude programos, neužmigdykite kompiuterio ir prijunkite jį prie maitinimo. Kitų darbų tuo metu Claude geriau neduoti.</div>
+
+<h3>Kur viskas guli</h3>
+<table>
+  <tr><th style="width:40%">Aplankas projekte</th><th>Turinys</th></tr>
+  <tr><td><code>01-planas/</code></td><td>Jūsų originalus planas, nekeičiamas</td></tr>
+  <tr><td><code>02-2d/</code></td><td>2D lapų versijos</td></tr>
+  <tr><td><code>03-3d/</code></td><td>3D vaizdai</td></tr>
+  <tr><td><code>04-video/</code></td><td>Juodraščiai ir galutinis klipas</td></tr>
+  <tr><td><code>projektas.md</code></td><td>Kas patvirtinta ir kokie sprendimai priimti</td></tr>
+</table>
+<p>Darbą galima tęsti kitą dieną naujame pokalbyje: „Tęsiam projektą zirmunu“. Claude perskaito <code>projektas.md</code> ir žino, kur sustota.</p>
+</section>
+
+<!-- 5 -->
+<section class="sek">
+<span class="nr">5 skyrius</span>
+<h2>Redaktorius naršyklėje ir pirkinių sąrašas</h2>
+<p>Smulkius pakeitimus greičiau padaryti patiems. Redaktorius rodo tą patį planą ir iškart atnaujinamą 3D maketą.</p>
+<div class="rasyk"><b>Parašykite Claude</b><span>Paleisk redaktorių.</span></div>
+<p>Atsidarys puslapis <code>localhost:8123</code>. Jis veikia tik jūsų kompiuteryje – niekas kitas jo nemato.</p>
+
+<figure class="red">
+  <img src="img/5-redaktorius.jpg" alt="Redaktorius naršyklėje">
+  <figcaption>Kairėje – planas su indeksais, dešinėje – 3D maketas. Viršuje – septyni žingsniai nuo brėžinio iki išsaugojimo.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:32%">Ką norite padaryti</th><th>Kaip</th></tr>
+  <tr><td>Pradėti naują butą</td><td>Mygtukas <b>＋ Naujas</b>: įkeliate brėžinį ir dviem taškais pažymite žinomą matmenį.</td></tr>
+  <tr><td>Perkelti baldą</td><td>Tempkite pele. <b>R</b> – pasukti, rodyklės – pastumti po 5 cm, <b>Delete</b> – pašalinti, <b>Cmd+Z</b> – atšaukti.</td></tr>
+  <tr><td>Pridėti baldą ar prekę</td><td>Sąrašas <b>+ Baldas…</b>: paprasti tūriai, prekės su tikrais matmenimis ir kainomis, papildomi modeliai.</td></tr>
+  <tr><td>Pakeisti duris</td><td>Žingsnyje <b>Sienos ir patalpos</b> spustelėkite duris: plotis keičiamas laukelyje arba tempiant kraštą, <b>→ varstomos</b> ir <b>→ stumdomos</b> pakeičia tipą, <b>⇄ vyriai</b> ir <b>⇅ pusė</b> – varstymo kryptį. Siena šalia durų pailgėja pati.</td></tr>
+  <tr><td>Pervadinti patalpą</td><td>Spustelėkite patalpos pavadinimą plane.</td></tr>
+  <tr><td>Pasižiūrėti iš kito kampo</td><td>Mygtukai <b>PV, PR, ŠR, ŠV, Viršus</b>; modelį galima sukti pele.</td></tr>
+  <tr><td>Išsaugoti</td><td>Mygtukas <b>Išsaugoti</b> sukuria naują plano versiją; senos nedingsta.</td></tr>
+  <tr><td>Pirkinių sąrašas</td><td>Mygtukas <b>Pirkiniai</b>: prekės, kiekiai, suma ir nuorodos į parduotuvę. Sąrašą galima nukopijuoti.</td></tr>
+</table>
+
+<div class="pastaba"><b>Po pakeitimų redaktoriuje</b> pasakykite Claude: „Išsaugojau naują versiją redaktoriuje, atnaujink 2D lapą ir 3D vaizdus.“ Blender vaizdai patys neatsinaujina. Prekių kainos ir matmenys tikrinti 2026-12-08 ir sensta – prieš pirkdami pasitikrinkite parduotuvėje.</div>
+</section>
+
+<!-- 6 -->
+<section class="sek">
+<span class="nr">6 skyrius</span>
+<h2>Ką rašyti Claude: paruoštos frazės</h2>
+
+<table>
+  <tr><th style="width:36%">Situacija</th><th>Ką parašyti</th></tr>
+  <tr><td>Pirmas kartas kompiuteryje</td><td>Perskaityk DIEGIMAS.md ir paruošk šį kompiuterį darbui. Prieš diegdamas pasakyk, ką diegsi.</td></tr>
+  <tr><td>Naujas butas</td><td>Čia mano buto planas. Projektą pavadink „…“. Noriu 2D plano, 3D vaizdų ir klipo.</td></tr>
+  <tr><td>Tęsti kitą dieną</td><td>Tęsiam projektą „…“. Kur sustojome?</td></tr>
+  <tr><td>Pataisyti baldą</td><td>B7 perkelk prie lango L6. / B8 pasuk į kitą pusę. / B9 nereikia.</td></tr>
+  <tr><td>Pataisyti duris</td><td>D3 – varstomos, 80 cm pločio. / D2 atsidaro į vidų, vyriai kairėje.</td></tr>
+  <tr><td>Pataisyti patalpą</td><td>K2 yra vonios kambarys, ne sandėliukas.</td></tr>
+  <tr><td>Baldai – tikros prekės</td><td>Keisk baldus prekėmis.</td></tr>
+  <tr><td>Patvirtinti etapą</td><td>Tvirtinu v9. / Tvirtinu 3D v3. / Tvirtinu, renderink.</td></tr>
+  <tr><td>Kitas klipo formatas</td><td>Padaryk dar ir vertikalų 9:16 variantą telefonui.</td></tr>
+  <tr><td>Pakeisti klipo kelią</td><td>Pradėk nuo įėjimo. / Ilgiau parodyk virtuvę. / Pabaik vaizdu iš viršaus.</td></tr>
+  <tr><td>Nesuprantate, kas vyksta</td><td>Paaiškink paprastai, ką dabar darai ir ko iš manęs reikia.</td></tr>
+</table>
+
+<h3>Trys įpročiai, kurie taupo laiką</h3>
+<ul>
+  <li><b>Kalbėkite indeksais.</b> „B7“ yra tikslu, „ta spinta prie lango“ – ne visada.</li>
+  <li><b>Tvirtinkite tik tai, ką peržiūrėjote.</b> Kiekvienas vėlesnis etapas remiasi ankstesniu, o grįžimas atgal kainuoja naujus vaizdus.</li>
+  <li><b>Vienas butas – vienas projektas.</b> Naujam butui pradėkite naują pokalbį ir naują pavadinimą.</li>
+</ul>
+</section>
+
+<!-- 7, 8 -->
+<section class="sek">
+<span class="nr">7 skyrius</span>
+<h2>Jei kas nors nepavyksta</h2>
+<p>Pirmas veiksmas beveik visada tas pats – nukopijuokite klaidos tekstą arba aprašykite, ką matote, ir parašykite Claude: „Štai kas atsitiko, sutvarkyk.“</p>
+
+<table>
+  <tr><th style="width:36%">Požymis</th><th>Ką daryti</th></tr>
+  <tr><td>Blender neatsidaro: „cannot be opened“</td><td>„Finder“ lange spustelėkite Blender dešiniu mygtuku ir rinkitės „Open“. Užtenka vieno karto.</td></tr>
+  <tr><td>Claude sako, kad nėra „python3“ ar „git“</td><td>Sutikite įdiegti „Command Line Developer Tools“, kai „Mac“ pasiūlo, ir parašykite „tęsk“.</td></tr>
+  <tr><td>Pirmas vaizdas piešiamas labai ilgai</td><td>Po įdiegimo pirmas kartas trunka apie 3 minutes. Vėliau – sekundes.</td></tr>
+  <tr><td>Redaktoriaus puslapis neatsidaro</td><td>Parašykite „Paleisk redaktorių“ – serveris galėjo būti sustabdytas uždarius programą.</td></tr>
+  <tr><td>Galutinis klipas nutrūko</td><td>Parašykite „Tęsk renderį nuo ten, kur nutrūko“. Jau nupiešti kadrai lieka.</td></tr>
+  <tr><td>Planas nuskaitytas neteisingai</td><td>Nurodykite kelis matmenis iš brėžinio: „K1 plotis 4,84 m, K3 gylis 2,56 m“. Pagal užrašytus matmenis planas sudaromas tiksliau nei pagal nuotrauką.</td></tr>
+  <tr><td>Claude pradėjo daryti ne tai</td><td>Sustabdykite ir parašykite: „Stop. Grįžk prie etapo … ir paklausk manęs prieš tęsdamas.“</td></tr>
+</table>
+
+<span class="nr" style="margin-top:14pt">8 skyrius</span>
+<h2>Ribos, apie kurias verta žinoti</h2>
+<ul>
+  <li><b>Modelis nėra brėžinys.</b> Matmenys apytiksliai. Statyboms, baldų gamybai ar teisiniams dokumentams netinka.</li>
+  <li><b>Baldai supaprastinti.</b> Prekės rodomos kaip tūriai su tikru pločiu ir gyliu, ne kaip tikri modeliai; spalvos nėra prekių spalvos.</li>
+  <li><b>Vaizdas pro langus išgalvotas.</b> Už langų – sąlyginiai pastatai ir medžiai, ne tikra aplinka.</li>
+  <li><b>Kainos sensta.</b> Kataloge esančios kainos tikrintos 2026-12-08.</li>
+  <li><b>Nesame susiję su IKEA.</b> Prekių pavadinimai naudojami tik kaip nuoroda į konkrečią prekę.</li>
+  <li><b>Išbandyta dviem butais ir vienu kompiuteriu.</b> Su neįprastu planu (įstrižos sienos, du aukštai) gali prireikti daugiau pataisymų.</li>
+  <li><b>Svetimų butų planų neviešinkite</b> be savininko sutikimo. Viskas, ką sukuriate, lieka jūsų kompiuteryje.</li>
+</ul>
+<p class="maza" style="margin-top:14pt">ButoPlanai remiasi atviro kodo „Blueprint“ priedu (Nyxera0x/blueprint, MIT), „Poly Haven“ medžiagomis (CC0) ir „Kenney“ baldų modeliais (CC0). Aplankas: github.com/rviktoras/buto-planai</p>
+</section>
+
+</body>
+</html>

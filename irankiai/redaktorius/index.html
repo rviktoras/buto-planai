@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ButoPlanai – redaktorius</title>
+<style>
+  :root { --ink:#141414; --mute:#6b6b6b; --line:#d9d9d5; --bg:#f4f4f2; --panel:#fff; --sel:#c9dcee; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; letter-spacing: .01em; }
+  header .sub { color: var(--mute); font-size: 13px; }
+  header .sp { flex: 1; }
+  header select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .badge { font-size: 12px; color: var(--mute); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 1px; background: var(--line); }
+  .pane { position: relative; background: var(--bg); min-width: 0; min-height: 0; overflow: hidden; }
+  .pane > svg, .pane > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .pane > svg:active, .pane > canvas:active { cursor: grabbing; }
+  #p2d { background: #fff; }
+  .lbl { position: absolute; left: 12px; top: 10px; font-size: 12px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
+  .ctl { position: absolute; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .ctl.tr { right: 12px; top: 10px; } .ctl.bl { left: 12px; bottom: 12px; } .ctl.br { right: 12px; bottom: 12px; }
+  .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 13px; padding: 5px 10px; border: 0; background: transparent; color: var(--ink); cursor: pointer; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: #f1f1ee; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+  .chip input[type=range] { width: 90px; accent-color: var(--ink); }
+  .chip input[type=checkbox] { accent-color: var(--ink); }
+  #steps { display: flex; gap: 4px; align-items: center; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
+  #steps button { font: inherit; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px 4px 5px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; flex: none; }
+  #steps button .n { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #eceae6; color: var(--mute); }
+  #steps button.done .n { background: #2e7d4f; color: #fff; }
+  #steps button.todo .n { background: #fff; border: 1.5px solid #c9892b; color: #9a6410; }
+  #steps button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  #steps .arr { color: #bbb; flex: none; }
+  #stepHint { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 16px; background: #fbfaf7; border-bottom: 1px solid var(--line); font-size: 13px; min-height: 36px; }
+  #stepHint b { font-weight: 650; }
+  #stepHint button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+  #stepHint button.sec { background: #fff; color: var(--ink); border-color: var(--line); }
+  #stepHint button:disabled { background: #fff; color: #aaa; border-color: var(--line); cursor: default; }
+  #stepHint a { color: #1d5fa8; }
+  #stepHint .warn { color: #9a6410; }
+  footer { display: flex; gap: 16px; align-items: center; padding: 8px 16px; background: var(--panel); border-top: 1px solid var(--line); font-size: 13px; min-height: 38px; }
+  footer .hint { color: var(--mute); margin-left: auto; }
+  #info b { font-weight: 650; }
+  #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: #a00; background: rgba(255,255,255,.9); }
+
+  .btn { font: inherit; font-size: 13px; padding: 5px 14px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+  .btn:disabled { background: #fff; color: #aaa; border-color: var(--line); cursor: default; }
+  #ver.dirty { color: #b25a00; }
+  #pop { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; border: 1px solid var(--ink); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.14); transform: translate(-50%, 14px); white-space: nowrap; }
+  #pop[hidden], #fbar[hidden], #ebar[hidden], #shop[hidden], [hidden] { display: none !important; }
+  #ebar #eKind { color: var(--ink); font-weight: 600; width: auto; }
+  #ebar label { white-space: nowrap; }
+  #fbar { position: absolute; z-index: 4; left: 50%; top: 46px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; padding: 6px 8px; background: #fff; border: 1px solid var(--ink); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.14); font-size: 13px; color: var(--mute); }
+  #ebar { position: absolute; z-index: 4; left: 50%; top: 46px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; padding: 6px 8px; background: #fff; border: 1px solid var(--ink); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.14); font-size: 13px; color: var(--mute); }
+  #fbar input { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); }
+  #ebar input { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); }
+  #fbar #fId { width: 48px; font-weight: 700; text-align: center; }
+  #ebar #eId { width: 48px; font-weight: 700; text-align: center; }
+  #fbar #fName { width: 150px; }
+  #fbar #fSize { white-space: nowrap; }
+  #ebar #eSize { white-space: nowrap; }
+  #fbar #fW, #fbar #fD, #fbar #fH { width: 46px; text-align: right; }
+  #fbar #fGaps { white-space: nowrap; color: #c2410c; }
+  #fbar #fPreke { flex-basis: 100%; text-align: center; font-size: 12px; color: var(--ink); }
+  #fbar #fPreke a, #shop a { color: #0b57d0; text-decoration: none; } #fbar #fPreke .warn { color: #c2410c; }
+  #shop { position: absolute; z-index: 6; right: 12px; top: 46px; max-width: calc(100% - 24px); max-height: calc(100% - 70px); overflow: auto; box-sizing: border-box; padding: 10px 12px; background: #fff; border: 1px solid var(--ink); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.14); font-size: 13px; }
+  #shop .shop-h { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 6px; }
+  #shop button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+  #shop table { border-collapse: collapse; } #shop table { width: 100%; } #shop th, #shop td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  #shop th { font-weight: 600; color: var(--mute); font-size: 12px; } #shop td.num, #shop tfoot td { text-align: right; } #shop tfoot td { font-weight: 700; border-bottom: 0; }
+  #shop td:nth-child(2) { white-space: normal; min-width: 170px; } #shop small { color: var(--mute); } #shop th, #shop td { vertical-align: top; }
+  #shop p { margin: 8px 0 0; max-width: 620px; font-size: 11.5px; color: var(--mute); }
+  #fbar #fGaps input { width: 40px; text-align: right; }
+  #fbar { flex-wrap: wrap; row-gap: 4px; max-width: calc(100% - 24px); }
+  #ebar #eA, #ebar #eB { width: 46px; text-align: right; }
+  #fbar input.bad { border-color: #c22; outline: 2px solid #f3c4c4; }
+  #ebar input.bad { border-color: #c22; outline: 2px solid #f3c4c4; }
+  #fbar button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 9px; cursor: pointer; color: var(--ink); }
+  #ebar button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 9px; cursor: pointer; color: var(--ink); }
+  #fbar button:hover { background: #f1f1ee; }
+  #ebar button:hover { background: #f1f1ee; }
+  .chipsel { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 120px; }
+  #pop input, #pop select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  #pop .row { display: flex; gap: 6px; align-items: center; }
+  #pop #popName { width: 200px; flex: 1; }
+  #pop #popId { width: 58px; font-weight: 700; text-align: center; }
+  #pop #popArea { width: 68px; text-align: right; }
+  #pop select { flex: 1; min-width: 0; }
+  #pop input.bad { border-color: #c22; outline: 2px solid #f3c4c4; }
+  #popMsg { font-size: 12px; color: #c22; white-space: normal; max-width: 290px; }
+  #popMsg:empty { display: none; }
+  #popAreaWrap { font-size: 13px; color: var(--mute); }
+  #pop input:focus, #pop select:focus { outline: 2px solid var(--sel); border-color: #8fb0d0; }
+  #pop button { font: inherit; border: 0; background: var(--ink); color: #fff; border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+
+  /* 2D plano stilius */
+  svg .room { fill: #fff; stroke: none; cursor: pointer; }
+  svg .room.terrace { fill: #f3f3f0; }
+  svg .room.hover { fill: #e6eef6; }
+  svg .room.selected { fill: var(--sel); }
+  svg.with-underlay .room { fill-opacity: .25; }
+  svg .walls rect, svg .walls polygon, svg .walls circle { fill: #141414; }
+  svg.with-underlay .walls * { fill-opacity: .55; fill: #c22; }
+  svg .furniture rect, svg .furniture circle { fill: #fff; stroke: #666; stroke-width: 1.4; pointer-events: none; }
+  svg .furniture .hit { fill: transparent; stroke: none; pointer-events: all; cursor: move; }
+  svg .furniture .fixed .hit { pointer-events: none; }
+  svg .furniture .rugitem .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+  svg .furniture .selected rect:not(.hit), svg .furniture .selected circle { stroke: #1d5fa8; stroke-width: 2.6; fill: #eaf2fa; }
+  svg .furniture .selected .rug { fill: none; }
+  svg .furniture .clash rect:not(.hit), svg .furniture .clash circle { stroke: #c22; }
+  svg .furniture .rug { fill: none; stroke-dasharray: 6 5; stroke: #999; }
+  svg .furniture .inner { fill: none; stroke: #888; }
+  svg .furniture .fglass { stroke: #888; fill: #dfe6ea; }
+  svg .furniture .thin { stroke: #999; stroke-width: 1; }
+  svg.editing .walls { opacity: .5; }
+  svg.editing .furniture, svg.editing .labels, svg.editing .furn-indices { opacity: .3; pointer-events: none; }
+  svg.editing .furniture .hit, svg.editing .zone, svg.editing .room { pointer-events: none !important; }
+  svg .edit .ent { fill: transparent; stroke: transparent; stroke-width: 9; pointer-events: all; cursor: move; }
+  svg .edit .ent.door, svg .edit .ent.window { fill: rgba(232,140,0,.3); }
+  svg .edit .ent.room { fill: none; stroke: rgba(29,95,168,.28); stroke-width: 7; pointer-events: stroke; stroke-dasharray: 10 8; }
+  svg .edit .ent.room:hover { fill: none; stroke: rgba(29,95,168,.6); }
+  svg .edit .ent.room.selected { fill: rgba(29,95,168,.1); stroke: #1d5fa8; stroke-width: 3; }
+  svg .edit .pick { fill: #c22; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+  svg.picking { cursor: crosshair; }
+  svg.picking .edit .ent, svg.picking .edit .handle { pointer-events: none; }
+  #sbar { position: absolute; z-index: 6; left: 50%; top: 46px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: calc(100% - 16px); box-sizing: border-box; padding: 8px 10px; background: #fff; border: 1px solid #c22; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.14); font-size: 13px; }
+  #sbar input { font: inherit; width: 64px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; text-align: right; }
+  #sbar button, #newDlg button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  #newDlg { border: 1px solid var(--ink); border-radius: 12px; padding: 18px 20px; width: min(420px, 90vw); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  #newDlg h3 { margin: 0 0 10px; font-size: 16px; }
+  #newDlg label { display: block; font-size: 13px; color: var(--mute); margin: 10px 0 4px; }
+  #newDlg input[type=text] { font: inherit; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  #newDlg .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  #newDlg #newOk { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #newDlg #newMsg { color: #c22; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  svg .edit .ent.seg { stroke-width: 16; stroke: rgba(29,95,168,.12); }
+  svg .edit .ent:hover { fill: rgba(29,95,168,.2); }
+  svg .edit .ent.selected { fill: rgba(29,95,168,.4); stroke: #1d5fa8; stroke-width: 2.4; }
+  svg .edit .ent.seg.selected { stroke-width: 6; }
+  svg .edit .handle { fill: #fff; stroke: #1d5fa8; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: all; }
+  svg .win { fill: #fff; stroke: #141414; stroke-width: 1.6; }
+  svg .glass { stroke: #141414; stroke-width: 2.4; }
+  svg .sliding { stroke: #141414; stroke-width: 2.4; stroke-dasharray: 14 6; }
+  svg .leaf { stroke: #141414; stroke-width: 2.4; }
+  svg .arc { fill: none; stroke: #777; stroke-width: 1.2; }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; fill: #141414; }
+  svg .room-label .rid { font-size: 22px; font-weight: 700; }
+  svg .room-label .rname { font-size: 19px; }
+  svg .room-label .rarea { font-size: 16px; fill: #666; }
+  svg .zone { font-size: 16px; font-style: italic; fill: #7a7a7a; pointer-events: auto; cursor: pointer; }
+  svg .zone:hover, svg .zone.selected { fill: #1d5fa8; }
+  svg .unknown { fill: #c22 !important; font-weight: 700; }
+  svg .idx { font-size: 13px; fill: #8a8a8a; stroke-width: 3px; }
+  svg .door-idx, svg .win-idx { fill: #333; font-weight: 600; }
+  svg .dims { pointer-events: none; }
+  svg .dim-line { stroke: #c2410c; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+  svg .dim-text { font-size: 14px; font-weight: 600; fill: #c2410c; stroke: #fff; stroke-width: 3px; paint-order: stroke; font-variant-numeric: tabular-nums; }
+  svg .dim-size { fill: #141414; }
+  svg .arrow { fill: none; stroke: #141414; stroke-width: 2; }
+  svg .ntext { font-size: 18px; stroke: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ButoPlanai</h1>
+  <select id="proj" title="Projektas"></select>
+  <button id="newBtn" class="chipsel" title="Naujas projektas iš brėžinio">＋ Naujas</button>
+  <span class="sub" id="sub"></span>
+  <span class="sp"></span>
+  <span class="sub" id="ver"></span>
+  <button id="save" class="btn" disabled>Išsaugoti</button>
+</header>
+<nav id="steps"></nav>
+<div id="stepHint"></div>
+<main>
+  <div class="pane" id="pane2d">
+    <svg id="p2d" xmlns="http://www.w3.org/2000/svg"></svg>
+    <span class="lbl">Planas</span>
+    <div class="ctl tr">
+      <button id="scaleBtn" class="chipsel" hidden title="Nustatyti brėžinio mastelį pagal du taškus">Mastelis</button>
+      <button id="addRoom" class="chipsel" hidden title="Nauja 3 × 3 m patalpa vaizdo centre">＋ Patalpa</button>
+      <button id="addWall" class="chipsel" hidden title="Nauja siena vaizdo centre">＋ Siena</button>
+      <select id="addFurn" class="chipsel" title="Pridėti baldą"><option value="">＋ Baldas…</option></select>
+      <button id="shopBtn" class="chipsel" hidden title="Plane esančių prekių sąrašas su kainomis">Pirkiniai</button>
+      <label class="chip" id="editWrap" hidden title="Sienų, durų, langų ir kolonų taisymas ant brėžinio"><input type="checkbox" id="edit"> Taisyti planą</label>
+      <label class="chip"><input type="checkbox" id="idx" checked> Indeksai</label>
+    </div>
+    <div class="ctl bl">
+      <label class="chip">Brėžinys <input type="range" id="under" min="0" max="1" step="0.05" value="0"></label>
+    </div>
+    <div class="ctl br"><span class="seg"><button id="fit2d">Visas vaizdas</button></span></div>
+    <div id="fbar" hidden>
+      <input id="fId" type="text" title="Indeksas" placeholder="–" autocomplete="off" spellcheck="false">
+      <input id="fName" type="text" placeholder="Pavadinimas" autocomplete="off" spellcheck="false">
+      <span id="fSize"><input id="fW" type="text" inputmode="decimal" title="Plotis (m)"> × <input id="fD" type="text" inputmode="decimal" title="Gylis (m)"><span id="fHW"> × <input id="fH" type="text" inputmode="decimal" title="Aukštis (m)"></span> m</span>
+      <span id="fGaps" title="Atstumai nuo baldo kraštų iki artimiausių sienų (cm). Įrašius skaičių baldas pastumiamas tiksliai tiek nuo sienos.">iki sienų: ← <input id="gL" type="text" inputmode="decimal" title="Iki kairės sienos (cm)"> → <input id="gR" type="text" inputmode="decimal" title="Iki dešinės sienos (cm)"> ↑ <input id="gT" type="text" inputmode="decimal" title="Iki viršutinės sienos (cm)"> ↓ <input id="gB" type="text" inputmode="decimal" title="Iki apatinės sienos (cm)"> cm</span>
+      <button id="fRot" title="Pasukti 90° (R)">↻</button>
+      <button id="fDup" title="Dubliuoti (Cmd+D)">⧉</button>
+      <button id="fDel" title="Pašalinti (Delete)">✕</button>
+      <span id="fPreke" hidden></span>
+    </div>
+    <div id="shop" hidden>
+      <div class="shop-h"><b>Pirkinių sąrašas</b><span><button id="shopCopy">Kopijuoti sąrašą</button> <button id="shopClose" title="Uždaryti">✕</button></span></div>
+      <table><thead><tr><th>Ind.</th><th>Prekė</th><th>Kiekis</th><th>Suma</th><th></th></tr></thead>
+        <tbody id="shopRows"></tbody>
+        <tfoot><tr><td colspan="3">Iš viso</td><td id="shopSum" class="num"></td><td></td></tr></tfoot></table>
+      <p id="shopNote"></p>
+    </div>
+    <div id="sbar" hidden>
+      <span id="sMsg">Spustelėkite du taškus brėžinyje, tarp kurių atstumą žinote.</span>
+      <label id="sIn" hidden>Atstumas <input id="sDist" type="text" inputmode="decimal"> m <button id="sOk">Taikyti</button></label>
+      <button id="sCancel">Atšaukti</button>
+    </div>
+    <div id="ebar" hidden>
+      <span id="eKind"></span>
+      <input id="eId" type="text" title="Indeksas" placeholder="–" autocomplete="off" spellcheck="false">
+      <span id="eSize"><label><span id="eAl"></span> <input id="eA" type="text" inputmode="decimal"></label> <label id="eBw">× <span id="eBl"></span> <input id="eB" type="text" inputmode="decimal"></label> m</span>
+      <button id="ePt" title="Naujas kontūro taškas ilgiausios kraštinės viduryje">＋ taškas</button>
+      <button id="eDoor" title="Įterpti duris į šią sieną">＋ Durys</button>
+      <button id="eWin" title="Įterpti langą į šią sieną">＋ Langas</button>
+      <button id="eHinge" title="Vyriai kitame krašte">⇄ vyriai</button>
+      <button id="eSwing" title="Varstyti į kitą pusę">⇅ pusė</button>
+      <button id="eToDoor" title="Stumdomas duris pakeisti varstomomis (plotis iki 0,9 m, likusi dalis – siena)">→ varstomos</button>
+      <button id="eToSlide" title="Varstomas duris pakeisti stumdomomis">→ stumdomos</button>
+      <button id="eRot" title="Pasukti 90° (R)">↻</button>
+      <button id="eDel" title="Pašalinti (Delete)">✕</button>
+    </div>
+    <div id="pop" hidden>
+      <div class="row">
+        <input id="popId" type="text" title="Indeksas" autocomplete="off" spellcheck="false">
+        <input id="popName" type="text" placeholder="Pavadinimas" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row">
+        <label id="popAreaWrap" title="Plotas"><input id="popArea" type="text" inputmode="decimal" placeholder="plotas" autocomplete="off"> m²</label>
+        <select id="popFn" title="Paskirtis"></select>
+        <button id="popOk" title="Baigti (Enter)">✓</button>
+      </div>
+      <div id="popMsg"></div>
+    </div>
+  </div>
+  <div class="pane" id="pane3d">
+    <canvas id="p3d"></canvas>
+    <span class="lbl">Modelis</span>
+    <div class="ctl tr">
+      <span class="seg" id="style"><button data-s="maketas" class="on" title="Baltas maketas su juodomis briaunomis">Maketas</button><button data-s="spalvotas" title="Grindys, baldai ir šešėliai spalvoti">Spalvotas</button></span>
+      <span class="seg" id="views"></span>
+      <button id="shot" class="chipsel" title="Išsaugoti šį 3D kadrą kaip PNG į projekto 03-3d/ aplanką">⤓ Vaizdas</button>
+    </div>
+    <div class="ctl bl">
+      <span class="seg" id="walls">
+        <button data-m="auto" class="on" title="Sienos tarp kameros ir buto nuleidžiamos, vidinės nupjaunamos">Auto pjūvis</button>
+        <button data-m="cut" title="Visos sienos nupjautos viename aukštyje">Nupjautos</button>
+        <button data-m="full">Pilnos</button>
+      </span>
+      <label class="chip">Pjūvis <input type="range" id="cut" min="0.3" max="2.65" step="0.05" value="1.2"> <span id="cutv">1,20 m</span></label>
+      <label class="chip"><input type="checkbox" id="furn" checked> Baldai</label>
+    </div>
+    <div class="ctl br"><span class="seg"><button id="fit3d">Visas vaizdas</button></span></div>
+    <div id="err"></div>
+  </div>
+</main>
+<footer>
+  <span id="info"></span>
+  <span class="hint">Baldas: tempti · R – sukti · rodyklės – 5 cm · Delete – šalinti · Cmd+Z – atšaukti</span>
+</footer>
+<dialog id="newDlg">
+  <h3>Naujas projektas</h3>
+  <label for="newName">Pavadinimas (aplanko vardas: a–z, skaitmenys, brūkšnelis)</label>
+  <input id="newName" type="text" placeholder="pvz. butas-12" autocomplete="off" spellcheck="false">
+  <label for="newFile">Brėžinys (PNG, JPG arba WEBP)</label>
+  <input id="newFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <div id="newMsg"></div>
+  <div class="row"><button id="newCancel">Atšaukti</button><button id="newOk">Sukurti</button></div>
+</dialog>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

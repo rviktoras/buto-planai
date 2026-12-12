@@ -1,0 +1,896 @@
+{
+ "_about": "pavyzdinis: sudaryta pokalbyje iš brėžinio matmenų 2026-12-07. Metrai, x į dešinę, y žemyn.",
+ "height": 2.65,
+ "door_head": 2.1,
+ "window_head": 2.45,
+ "rooms": [
+  {
+   "id": "K1",
+   "nr": "5-1",
+   "plotas": 27.2,
+   "funkcija": "bendra",
+   "pavadinimas": "Svetainė su virtuve",
+   "tikra": true,
+   "label": [
+    5.354,
+    6.47
+   ],
+   "poly": [
+    [
+     3.054,
+     4.29
+    ],
+    [
+     7.894,
+     4.29
+    ],
+    [
+     7.894,
+     10.59
+    ],
+    [
+     6.834,
+     10.59
+    ],
+    [
+     6.834,
+     8.51
+    ],
+    [
+     5.084,
+     8.51
+    ],
+    [
+     5.084,
+     10.67
+    ],
+    [
+     3.054,
+     10.67
+    ]
+   ]
+  },
+  {
+   "id": "K2",
+   "nr": "5-2",
+   "plotas": 2.96,
+   "funkcija": "sanmazgas",
+   "pavadinimas": "San. mazgas",
+   "tikra": true,
+   "label": [
+    5.954,
+    9.67
+   ],
+   "poly": [
+    [
+     5.204,
+     8.63
+    ],
+    [
+     6.714,
+     8.63
+    ],
+    [
+     6.714,
+     10.59
+    ],
+    [
+     5.204,
+     10.59
+    ]
+   ]
+  },
+  {
+   "id": "K3",
+   "nr": "5-3",
+   "plotas": 12.36,
+   "funkcija": "miegamasis",
+   "pavadinimas": "Miegamasis",
+   "tikra": true,
+   "label": [
+    5.154,
+    2.87
+   ],
+   "poly": [
+    [
+     3.054,
+     1.47
+    ],
+    [
+     7.284,
+     1.47
+    ],
+    [
+     7.284,
+     2.6
+    ],
+    [
+     7.894,
+     2.6
+    ],
+    [
+     7.894,
+     4.17
+    ],
+    [
+     3.054,
+     4.17
+    ]
+   ]
+  },
+  {
+   "id": "K4",
+   "plotas": 2.28,
+   "funkcija": "terasa",
+   "pavadinimas": "Balkonas",
+   "tikra": true,
+   "label": [
+    2.064,
+    6.02
+   ],
+   "poly": [
+    [
+     1.674,
+     4.74
+    ],
+    [
+     2.564,
+     4.74
+    ],
+    [
+     2.564,
+     7.3
+    ],
+    [
+     1.674,
+     7.3
+    ]
+   ]
+  }
+ ],
+ "zones": [],
+ "openings": [
+  {
+   "x0": 6.914,
+   "y0": 10.59,
+   "x1": 7.814,
+   "y1": 11.02,
+   "kind": "entrance",
+   "axis": "x",
+   "id": "D1",
+   "aprasas": "Įėjimo durys iš laiptinės",
+   "patalpa": "K1 / laiptinė",
+   "tipas": "varstomos į butą, vyriai prie dešinės sienos",
+   "varstymas": "į butą",
+   "plotis": 0.9,
+   "tikra": true,
+   "leaf": {
+    "hinge": [
+     7.814,
+     10.57
+    ],
+    "to": [
+     7.814,
+     9.69
+    ]
+   }
+  },
+  {
+   "x0": 6.714,
+   "y0": 9.27,
+   "x1": 6.834,
+   "y1": 9.97,
+   "kind": "door",
+   "axis": "y",
+   "id": "D2",
+   "aprasas": "San. mazgo durys",
+   "patalpa": "K2",
+   "tipas": "varstomos į išorę (į nišą)",
+   "varstymas": "į išorę",
+   "plotis": 0.7,
+   "tikra": true,
+   "leaf": {
+    "hinge": [
+     6.854,
+     9.97
+    ],
+    "to": [
+     7.494,
+     9.97
+    ]
+   }
+  },
+  {
+   "x0": 4.564,
+   "y0": 0.97,
+   "x1": 6.914,
+   "y1": 1.47,
+   "kind": "window",
+   "axis": "x",
+   "id": "L1",
+   "aprasas": "Langas 2,35 m",
+   "patalpa": "K3",
+   "sill": 0.9,
+   "tikra": true
+  },
+  {
+   "x0": 2.564,
+   "y0": 4.84,
+   "x1": 3.054,
+   "y1": 5.64,
+   "kind": "door",
+   "axis": "y",
+   "id": "D4",
+   "aprasas": "Balkono durys (stiklinės), viršutinė L2 dalis",
+   "patalpa": "K1 / K4",
+   "tipas": "varstomos į kambarį",
+   "varstymas": "į K1",
+   "plotis": 0.8,
+   "tikra": true,
+   "leaf": {
+    "hinge": [
+     3.074,
+     4.84
+    ],
+    "to": [
+     3.814,
+     4.84
+    ]
+   }
+  },
+  {
+   "x0": 2.564,
+   "y0": 5.64,
+   "x1": 3.054,
+   "y1": 7.25,
+   "kind": "window",
+   "axis": "y",
+   "id": "L2",
+   "aprasas": "Langas 1,61 m į balkoną",
+   "patalpa": "K1",
+   "sill": 0.9,
+   "tikra": true
+  },
+  {
+   "x0": 2.564,
+   "y0": 8.22,
+   "x1": 3.054,
+   "y1": 9.84,
+   "kind": "window",
+   "axis": "y",
+   "id": "L3",
+   "aprasas": "Langas 1,62 m",
+   "patalpa": "K1",
+   "sill": 0.9,
+   "tikra": true
+  }
+ ],
+ "windows": [],
+ "sliding": [
+  {
+   "id": "D3",
+   "a": [
+    4.704,
+    4.23
+   ],
+   "b": [
+    6.284,
+    4.23
+   ],
+   "at": [
+    5.494,
+    4.57
+   ],
+   "plotis": 1.58,
+   "aprasas": "Stumdomos durys",
+   "patalpa": "K1 ↔ K3",
+   "tikra": true
+  }
+ ],
+ "piers": [],
+ "columns": [],
+ "facade": [],
+ "furniture": [
+  {
+   "x0": 5.204,
+   "y0": 8.63,
+   "x1": 5.904,
+   "y1": 9.33,
+   "type": "shower",
+   "glass": "y1",
+   "id": "B1",
+   "pavadinimas": "Dušas (plane)",
+   "tikra": true
+  },
+  {
+   "type": "toilet",
+   "at": [
+    6.324,
+    10.27
+   ],
+   "face": "-y",
+   "id": "B2",
+   "pavadinimas": "Klozetas (plane)",
+   "tikra": true
+  },
+  {
+   "x0": 5.354,
+   "y0": 10.19,
+   "x1": 5.904,
+   "y1": 10.59,
+   "type": "vanity",
+   "face": "-y",
+   "id": "B3",
+   "pavadinimas": "Praustuvas (plane)",
+   "tikra": true
+  },
+  {
+   "x0": 4.434,
+   "y0": 9.42,
+   "x1": 5.084,
+   "y1": 10.02,
+   "type": "glb",
+   "glb": "kitchenFridge",
+   "face": "-x",
+   "h": 1.85,
+   "id": "B5",
+   "pavadinimas": "Šaldytuvas prie san. mazgo sienos",
+   "tikra": true
+  },
+  {
+   "x0": 3.054,
+   "y0": 1.945,
+   "x1": 5.154,
+   "y1": 3.695,
+   "tikra": true,
+   "type": "bed",
+   "head": "-x",
+   "id": "B6",
+   "pavadinimas": "MALM lova 160×200",
+   "preke": {
+    "brand": "IKEA",
+    "name": "MALM",
+    "desc": "Lova su patalynės dėže 160×200, balta",
+    "article": "204.048.06",
+    "price": 479,
+    "url": "https://www.ikea.com/lt/lt/p/malm-lova-su-patalynes-deze-balta-20404806/",
+    "w": 1.75,
+    "d": 2.1,
+    "h": null,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 3.054,
+   "y0": 1.47,
+   "x1": 3.404,
+   "y1": 1.93,
+   "tikra": true,
+   "type": "console",
+   "h": 0.7,
+   "pavadinimas": "HEMNES naktinis staliukas",
+   "preke": {
+    "brand": "IKEA",
+    "name": "HEMNES",
+    "desc": "Naktinis staliukas, pilkai žalia",
+    "article": "506.107.39",
+    "price": 49.99,
+    "url": "https://www.ikea.com/lt/lt/p/hemnes-naktinis-staliukas-pilkai-zalia-sviesiai-rudai-beicuotas-50610739/",
+    "w": 0.46,
+    "d": 0.35,
+    "h": 0.7,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 3.054,
+   "y0": 3.71,
+   "x1": 3.404,
+   "y1": 4.17,
+   "tikra": true,
+   "type": "console",
+   "h": 0.7,
+   "pavadinimas": "HEMNES naktinis staliukas",
+   "preke": {
+    "brand": "IKEA",
+    "name": "HEMNES",
+    "desc": "Naktinis staliukas, pilkai žalia",
+    "article": "506.107.39",
+    "price": 49.99,
+    "url": "https://www.ikea.com/lt/lt/p/hemnes-naktinis-staliukas-pilkai-zalia-sviesiai-rudai-beicuotas-50610739/",
+    "w": 0.46,
+    "d": 0.35,
+    "h": 0.7,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 7.314,
+   "y0": 2.67,
+   "x1": 7.894,
+   "y1": 4.17,
+   "tikra": true,
+   "type": "wardrobe",
+   "h": 2.36,
+   "id": "B7",
+   "pavadinimas": "PAX spinta 150 (K3)",
+   "preke": {
+    "brand": "IKEA",
+    "name": "PAX",
+    "desc": "Spinta, balta",
+    "article": "492.278.70",
+    "price": 385,
+    "url": "https://www.ikea.com/lt/lt/p/pax-spinta-balta-s49227870/",
+    "w": 1.5,
+    "d": 0.58,
+    "h": 2.36,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 6.944,
+   "y0": 4.87,
+   "x1": 7.894,
+   "y1": 7.15,
+   "tikra": true,
+   "type": "sofa",
+   "face": "-x",
+   "id": "B8",
+   "pavadinimas": "KIVIK trivietė sofa",
+   "preke": {
+    "brand": "IKEA",
+    "name": "KIVIK",
+    "desc": "Trivietė sofa, Tibbleby smėlinė / pilka",
+    "article": "494.405.97",
+    "price": 329,
+    "url": "https://www.ikea.com/lt/lt/p/kivik-triviete-sofa-tibbleby-smeline-pilka-s49440597/",
+    "w": 2.28,
+    "d": 0.95,
+    "h": 0.83,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 5.354,
+   "y0": 4.97,
+   "x1": 7.004,
+   "y1": 6.97,
+   "type": "rug",
+   "material": "teddy",
+   "tikra": true
+  },
+  {
+   "x0": 5.875,
+   "y0": 5.56,
+   "x1": 6.425,
+   "y1": 6.46,
+   "tikra": true,
+   "type": "console",
+   "h": 0.45,
+   "pavadinimas": "LACK kavos staliukas 90×55",
+   "preke": {
+    "brand": "IKEA",
+    "name": "LACK",
+    "desc": "Kavos staliukas 90×55, balta",
+    "article": "904.499.05",
+    "price": 22.99,
+    "url": "https://www.ikea.com/lt/lt/p/lack-kavos-staliukas-balta-90449905/",
+    "w": 0.9,
+    "d": 0.55,
+    "h": 0.45,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 3.054,
+   "y0": 7.285,
+   "x1": 3.414,
+   "y1": 8.185,
+   "tikra": true,
+   "type": "console",
+   "h": 0.45,
+   "id": "B9",
+   "pavadinimas": "LACK TV staliukas tarp L2 ir L3",
+   "preke": {
+    "brand": "IKEA",
+    "name": "LACK",
+    "desc": "TV staliukas 90×36, balta",
+    "article": "006.255.21",
+    "price": 17,
+    "url": "https://www.ikea.com/lt/lt/p/lack-tv-staliukas-balta-00625521/",
+    "w": 0.9,
+    "d": 0.36,
+    "h": 0.45,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 3.104,
+   "y0": 8.47,
+   "x1": 4.404,
+   "y1": 9.27,
+   "tikra": true,
+   "type": "dining_table",
+   "id": "B10",
+   "pavadinimas": "DANDERYD valgomojo stalas 130×80",
+   "preke": {
+    "brand": "IKEA",
+    "name": "DANDERYD",
+    "desc": "Valgomojo stalas 130×80, balta (4 vietos)",
+    "article": "405.687.26",
+    "price": 129,
+    "url": "https://www.ikea.com/lt/lt/p/danderyd-valgomojo-stalas-balta-40568726/",
+    "w": 1.3,
+    "d": 0.8,
+    "h": 0.75,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "type": "chair",
+   "at": [
+    3.66,
+    8.23
+   ],
+   "face": "+y",
+   "tikra": true,
+   "pavadinimas": "STEFAN kėdė",
+   "preke": {
+    "brand": "IKEA",
+    "name": "STEFAN",
+    "desc": "Kėdė, tamsiai ruda",
+    "article": "805.120.87",
+    "price": 39,
+    "url": "https://www.ikea.com/lt/lt/p/stefan-kede-tamsiai-ruda-knisa-pilka-smeline-80512087/",
+    "w": 0.42,
+    "d": 0.49,
+    "h": 0.9,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "type": "chair",
+   "at": [
+    4.12,
+    8.23
+   ],
+   "face": "+y",
+   "tikra": true,
+   "pavadinimas": "STEFAN kėdė",
+   "preke": {
+    "brand": "IKEA",
+    "name": "STEFAN",
+    "desc": "Kėdė, tamsiai ruda",
+    "article": "805.120.87",
+    "price": 39,
+    "url": "https://www.ikea.com/lt/lt/p/stefan-kede-tamsiai-ruda-knisa-pilka-smeline-80512087/",
+    "w": 0.42,
+    "d": 0.49,
+    "h": 0.9,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "type": "chair",
+   "at": [
+    3.66,
+    9.51
+   ],
+   "face": "-y",
+   "tikra": true,
+   "pavadinimas": "STEFAN kėdė",
+   "preke": {
+    "brand": "IKEA",
+    "name": "STEFAN",
+    "desc": "Kėdė, tamsiai ruda",
+    "article": "805.120.87",
+    "price": 39,
+    "url": "https://www.ikea.com/lt/lt/p/stefan-kede-tamsiai-ruda-knisa-pilka-smeline-80512087/",
+    "w": 0.42,
+    "d": 0.49,
+    "h": 0.9,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "type": "chair",
+   "at": [
+    4.12,
+    9.51
+   ],
+   "face": "-y",
+   "tikra": true,
+   "pavadinimas": "STEFAN kėdė",
+   "preke": {
+    "brand": "IKEA",
+    "name": "STEFAN",
+    "desc": "Kėdė, tamsiai ruda",
+    "article": "805.120.87",
+    "price": 39,
+    "url": "https://www.ikea.com/lt/lt/p/stefan-kede-tamsiai-ruda-knisa-pilka-smeline-80512087/",
+    "w": 0.42,
+    "d": 0.49,
+    "h": 0.9,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "x0": 7.294,
+   "y0": 7.42,
+   "x1": 7.894,
+   "y1": 8.42,
+   "tikra": true,
+   "type": "wardrobe",
+   "h": 2.36,
+   "id": "B11",
+   "pavadinimas": "PAX/BERGSBO spinta 100 prie įėjimo",
+   "preke": {
+    "brand": "IKEA",
+    "name": "PAX / BERGSBO",
+    "desc": "Spinta, balta",
+    "article": "391.277.10",
+    "price": 245,
+    "url": "https://www.ikea.com/lt/lt/p/pax-bergsbo-spinta-balta-balta-s39127710/",
+    "w": 1.0,
+    "d": 0.6,
+    "h": 2.36,
+    "tikrinta": "2026-12-08"
+   }
+  },
+  {
+   "type": "washer",
+   "at": [
+    5.504,
+    9.74
+   ],
+   "id": "B12",
+   "pavadinimas": "Skalbimo mašina",
+   "tikra": true
+  },
+  {
+   "type": "plant",
+   "model": "potted_plant_02",
+   "at": [
+    3.354,
+    4.55
+   ],
+   "size": 1.1,
+   "tikra": true
+  },
+  {
+   "type": "plant",
+   "model": "potted_plant_02",
+   "at": [
+    7.574,
+    4.57
+   ],
+   "size": 0.9,
+   "tikra": true
+  },
+  {
+   "type": "plant",
+   "model": "potted_plant_02",
+   "at": [
+    7.054,
+    1.77
+   ],
+   "size": 1.0,
+   "tikra": true
+  }
+ ],
+ "klausimai": [],
+ "patvirtinta": {
+  "2026-12-07": [
+   "K1 – svetainė su virtuve, K3 – miegamasis",
+   "D3 – stumdomos durys 1,58 m",
+   "Balkono durys – viršutinėje L2 dalyje (D4)",
+   "Virtuvė – linija 2,03 m kaip plane",
+   "D1 – į butą, vyriai prie dešinės sienos",
+   "D2 – į išorę, į nišą",
+   "D4 – į kambarį K1",
+   "Šaldytuvas B5 – prie san. mazgo sienos K1 pusėje",
+   "K3: lova 1,6 m prie kairės sienos (B6), spinta dešinėje (B7)",
+   "K1: sofa prie dešinės sienos (B8), TV tarp L2 ir L3 (B9), stalas 1,2 × 0,8 su 4 kėdėmis prie L3 (B10)",
+   "Spinta prie įėjimo (B11), skalbimo mašina K2 (B12), augalai"
+  ],
+  "2026-12-09": [
+   "Baldai keičiami IKEA prekėmis: B6 – MALM 160×200, B7 – PAX 150, B8 – KIVIK trivietė, B9 – LACK TV staliukas 90×36, B10 – DANDERYD 130×80 su 4 STEFAN kėdėmis, B11 – PAX/BERGSBO 100; naktiniai – HEMNES ×2, kavos staliukas – LACK 90×55"
+  ]
+ },
+ "_versija": 13,
+ "_redaguota": "2026-12-09 00:29:24",
+ "balcony": {
+  "poly": [
+   [
+    1.564,
+    4.67
+   ],
+   [
+    2.564,
+    4.67
+   ],
+   [
+    2.564,
+    7.37
+   ],
+   [
+    1.564,
+    7.37
+   ]
+  ],
+  "rail": [
+   [
+    2.564,
+    4.69
+   ],
+   [
+    1.584,
+    4.69
+   ],
+   [
+    1.584,
+    7.35
+   ],
+   [
+    2.564,
+    7.35
+   ]
+  ],
+  "id": "K4",
+  "pavadinimas": "Balkonas 0,89 × 2,56 m"
+ },
+ "centre": [
+  5.354,
+  5.97
+ ],
+ "kitchen": {
+  "run": [
+   3.054,
+   5.084,
+   10.07,
+   10.67
+  ],
+  "back": "y1",
+  "sink": 4.604,
+  "id": "B4",
+  "pavadinimas": "Virtuvės baldai 2,03 m prie apatinės K1 sienos",
+  "tikra": true
+ },
+ "floors": [
+  {
+   "x0": 5.204,
+   "y0": 8.63,
+   "x1": 6.714,
+   "y1": 10.59,
+   "name": "bath",
+   "material": "marble"
+  }
+ ],
+ "film": {
+  "scenarijus": "A – planas, statyba, nėrimas į K1, ėjimas per svetainę į miegamąjį K3",
+  "formatas": "16:9",
+  "duration": 28.0,
+  "times": [
+   2.0,
+   5.0,
+   11.0,
+   13.6,
+   14.0,
+   26.5
+  ],
+  "build": [
+   0.4,
+   0.55,
+   0.6
+  ],
+  "orbit": {
+   "target": [
+    5.36,
+    6.02
+   ],
+   "dist": 27.0,
+   "az": [
+    270.0,
+    248.0,
+    222.0
+   ]
+  },
+  "walk": [
+   [
+    6.2,
+    7.9
+   ],
+   [
+    5.5,
+    7.3
+   ],
+   [
+    4.95,
+    6.4
+   ],
+   [
+    5.0,
+    5.3
+   ],
+   [
+    5.06,
+    4.23
+   ],
+   [
+    5.3,
+    3.8
+   ],
+   [
+    5.6,
+    3.5
+   ]
+  ],
+  "speeds": [
+   1.0,
+   0.8,
+   0.8,
+   1.0,
+   1.0,
+   0.7
+  ],
+  "dive_from": [
+   -3.0,
+   0.3
+  ],
+  "first_look": [
+   4.9,
+   6.2
+  ],
+  "end_look": [
+   3.6,
+   2.7,
+   0.8
+  ],
+  "glances": [
+   [
+    0.5,
+    [
+     3.7,
+     9.0
+    ],
+    0.7,
+    0.7
+   ],
+   [
+    2.1,
+    [
+     7.4,
+     6.0
+    ],
+    0.5,
+    0.5
+   ]
+  ],
+  "rise": false,
+  "exposure": 1.3,
+  "aplinka": {
+   "aukstis": 13.0,
+   "pastatai": 260,
+   "medziai": 160
+  },
+  "tekstai": [
+   [
+    0.4,
+    4.6,
+    "Butas 42,52 m²"
+   ],
+   [
+    14.4,
+    18.5,
+    "Svetainė su virtuve 27,20 m²"
+   ],
+   [
+    22.5,
+    27.6,
+    "Miegamasis 12,36 m²"
+   ]
+  ],
+  "garsas": "be garso",
+  "aukstas": 5
+ }
+}
